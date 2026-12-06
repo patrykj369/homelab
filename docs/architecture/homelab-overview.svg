@@ -1,51 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="960" viewBox="0 0 1080 960" role="img" aria-labelledby="title desc">
-<title id="title">HomeLab — Cloud Native Software Delivery Platform</title>
-<desc id="desc">Docelowa architektura logiczna: GitHub, Jenkins, GHCR i GitOps. Dwa hosty: zarządzanie i compute z izolowanym agentem CI oraz Kubernetes. Produkcja zewnętrzna i niezależne kopie zapasowe.</desc>
-<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L7 3.5 L0 7 Z" fill="#718399"/></marker></defs>
-<rect x="0" y="0" width="1080" height="960" rx="20" fill="#f4f7fb" stroke="#dbe4ee" stroke-width="1.25"/>
-<text x="36" y="43" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="700" fill="#526b86" text-anchor="start">HOMELAB  /  ARCHITEKTURA LOGICZNA</text>
-<text x="36" y="78" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="30" font-weight="720" fill="#17283c" text-anchor="start">Cloud Native Software Delivery Platform</text>
-<text x="36" y="103" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="400" fill="#52677d" text-anchor="start">Automatyzacja infrastruktury, wdrożeń i utrzymania własnych aplikacji</text>
-<rect x="36" y="124" width="1008" height="138" rx="14" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/>
-<text x="52" y="147" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#526b86" text-anchor="start">01   PRZEPŁYW WYDANIA</text>
-<text x="1027" y="147" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="500" fill="#52677d" text-anchor="end">CI → artefakt → deklaracja → CD</text>
-<rect x="52" y="160" width="180" height="83" rx="9" fill="#f4f7fb" stroke="#dce6f0" stroke-width="1.25"/><text x="64" y="181" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#326ba9" text-anchor="start">01</text><text x="64" y="206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="650" fill="#17283c" text-anchor="start">GitHub</text><text x="64" y="226" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Kod aplikacji</text><path d="M235 201 H248" fill="none" stroke="#718399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow)"/><rect x="251" y="160" width="180" height="83" rx="9" fill="#f4f7fb" stroke="#dce6f0" stroke-width="1.25"/><text x="263" y="181" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#326ba9" text-anchor="start">02</text><text x="263" y="206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="650" fill="#17283c" text-anchor="start">Jenkins CI</text><text x="263" y="226" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Build · test · scan</text><path d="M434 201 H447" fill="none" stroke="#718399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow)"/><rect x="450" y="160" width="180" height="83" rx="9" fill="#f4f7fb" stroke="#dce6f0" stroke-width="1.25"/><text x="462" y="181" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#326ba9" text-anchor="start">03</text><text x="462" y="206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="650" fill="#17283c" text-anchor="start">GHCR</text><text x="462" y="226" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Obrazy + podpisy</text><path d="M633 201 H646" fill="none" stroke="#718399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow)"/><rect x="649" y="160" width="180" height="83" rx="9" fill="#f4f7fb" stroke="#dce6f0" stroke-width="1.25"/><text x="661" y="181" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#326ba9" text-anchor="start">04</text><text x="661" y="206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="650" fill="#17283c" text-anchor="start">GitOps</text><text x="661" y="226" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">PR · digest · Helm</text><path d="M832 201 H845" fill="none" stroke="#718399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow)"/><rect x="848" y="160" width="180" height="83" rx="9" fill="#f4f7fb" stroke="#dce6f0" stroke-width="1.25"/><text x="860" y="181" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#326ba9" text-anchor="start">05</text><text x="860" y="206" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="650" fill="#17283c" text-anchor="start">Argo CD</text><text x="860" y="226" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Sync → Kubernetes</text>
-<text x="36" y="292" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#526b86" text-anchor="start">02   INFRASTRUKTURA DOMOWA</text>
-<text x="1044" y="292" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="500" fill="#53677d" text-anchor="end">2 hosty fizyczne  ·  prywatny dostęp  ·  bez deklaracji HA</text>
-<rect x="36" y="310" width="322" height="458" rx="14" fill="#eaf2fc" stroke="#b7cde8" stroke-width="1.25"/>
-<text x="54" y="338" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#346ca9" text-anchor="start">HOST 01</text>
-<text x="54" y="364" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#183a61" text-anchor="start">Management</text>
-<text x="54" y="385" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#52677d" text-anchor="start">Orkiestracja i utrzymanie</text>
-<rect x="52" y="401" width="290" height="61" rx="9" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/><rect x="64" y="416" width="4" height="31" rx="2" fill="#2563a6" stroke="none" stroke-width="1.25"/><text x="76" y="426" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="650" fill="#17283c" text-anchor="start">Jenkins Controller</text><text x="76" y="445" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Pipeline · zero executorów</text>
-<rect x="52" y="472" width="290" height="61" rx="9" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/><rect x="64" y="487" width="4" height="31" rx="2" fill="#2563a6" stroke="none" stroke-width="1.25"/><text x="76" y="497" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="650" fill="#17283c" text-anchor="start">Terraform / OpenTofu</text><text x="76" y="516" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Provisioning infrastruktury</text>
-<rect x="52" y="543" width="290" height="61" rx="9" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/><rect x="64" y="558" width="4" height="31" rx="2" fill="#2563a6" stroke="none" stroke-width="1.25"/><text x="76" y="568" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="650" fill="#17283c" text-anchor="start">Ansible</text><text x="76" y="587" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Konfiguracja hostów</text>
-<rect x="52" y="614" width="290" height="61" rx="9" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/><rect x="64" y="629" width="4" height="31" rx="2" fill="#2563a6" stroke="none" stroke-width="1.25"/><text x="76" y="639" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="650" fill="#17283c" text-anchor="start">Observability</text><text x="76" y="658" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Prometheus · Grafana · alerty</text>
-<rect x="52" y="688" width="290" height="63" rx="9" fill="#dfeafa" stroke="none" stroke-width="1.25"/>
-<text x="66" y="710" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="650" fill="#183a61" text-anchor="start">Dostęp i zarządzanie</text>
-<text x="66" y="731" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#52677d" text-anchor="start">SSH · Tailscale · firewall</text>
-<rect x="382" y="310" width="662" height="458" rx="14" fill="#eaf6f2" stroke="#acd6c8" stroke-width="1.25"/>
-<text x="402" y="338" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#187960" text-anchor="start">HOST 02</text>
-<text x="402" y="364" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700" fill="#174d42" text-anchor="start">Compute / Proxmox VE</text>
-<text x="402" y="385" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#52677d" text-anchor="start">Izolacja obciążeń CI i aplikacji</text>
-<rect x="399" y="401" width="628" height="70" rx="10" fill="#fff" stroke="#b7d4ca" stroke-width="1.25"/>
-<text x="415" y="424" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="700" fill="#174d42" text-anchor="start">Izolowany CI Runner</text>
-<text x="415" y="444" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#52677d" text-anchor="start">Jenkins Agent · Docker / BuildKit · testy · skanowanie</text>
-<path d="M342 432 H395" fill="none" stroke="#718399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"  marker-end="url(#arrow)"/>
-<rect x="399" y="485" width="628" height="266" rx="12" fill="#f8fbff" stroke="#9ab9e2" stroke-width="1.25"/>
-<text x="415" y="512" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#244d83" text-anchor="start">Kubernetes / K3s</text>
-<text x="1011" y="511" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="500" fill="#52677d" text-anchor="end">Runtime aplikacji</text>
-<rect x="415" y="526" width="193" height="51" rx="7" fill="#e8f0fc" stroke="#c9daf1" stroke-width="1.25"/><text x="427" y="545" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#244d83" text-anchor="start">Argo CD</text><text x="427" y="563" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="400" fill="#52677d" text-anchor="start">GitOps controller</text><rect x="616" y="526" width="193" height="51" rx="7" fill="#e8f0fc" stroke="#c9daf1" stroke-width="1.25"/><text x="628" y="545" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#244d83" text-anchor="start">Helm</text><text x="628" y="563" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="400" fill="#52677d" text-anchor="start">Pakiety wdrożeniowe</text><rect x="817" y="526" width="193" height="51" rx="7" fill="#e8f0fc" stroke="#c9daf1" stroke-width="1.25"/><text x="829" y="545" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#244d83" text-anchor="start">Ingress / TLS</text><text x="829" y="563" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="400" fill="#52677d" text-anchor="start">Routing i certyfikaty</text><rect x="415" y="590" width="193" height="99" rx="8" fill="#eaf6f2" stroke="#b7d9cf" stroke-width="1.25"/><text x="427" y="609" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#187960" text-anchor="start">DEV / namespace</text><rect x="425" y="620" width="173" height="26" rx="5" fill="#fff" stroke="#d5e8e1" stroke-width="1.25"/><text x="511.5" y="638" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650" fill="#174d42" text-anchor="middle">Caeremoniale</text><rect x="425" y="651" width="173" height="26" rx="5" fill="#fff" stroke="#d5e8e1" stroke-width="1.25"/><text x="511.5" y="669" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650" fill="#174d42" text-anchor="middle">Aftory / kolejne</text><rect x="616" y="590" width="193" height="99" rx="8" fill="#eaf6f2" stroke="#b7d9cf" stroke-width="1.25"/><text x="628" y="609" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#187960" text-anchor="start">TEST / namespace</text><rect x="626" y="620" width="173" height="26" rx="5" fill="#fff" stroke="#d5e8e1" stroke-width="1.25"/><text x="712.5" y="638" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650" fill="#174d42" text-anchor="middle">Caeremoniale</text><rect x="626" y="651" width="173" height="26" rx="5" fill="#fff" stroke="#d5e8e1" stroke-width="1.25"/><text x="712.5" y="669" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650" fill="#174d42" text-anchor="middle">Aftory / kolejne</text><rect x="817" y="590" width="193" height="99" rx="8" fill="#eaf6f2" stroke="#b7d9cf" stroke-width="1.25"/><text x="829" y="609" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#187960" text-anchor="start">STAGING / namespace</text><rect x="827" y="620" width="173" height="26" rx="5" fill="#fff" stroke="#d5e8e1" stroke-width="1.25"/><text x="913.5" y="638" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650" fill="#174d42" text-anchor="middle">Caeremoniale</text><rect x="827" y="651" width="173" height="26" rx="5" fill="#fff" stroke="#d5e8e1" stroke-width="1.25"/><text x="913.5" y="669" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="650" fill="#174d42" text-anchor="middle">Aftory / kolejne</text><rect x="415" y="703" width="595" height="33" rx="7" fill="#ece9f8" stroke="#d9d3ee" stroke-width="1.25"/><text x="712.5" y="724" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600" fill="#58467c" text-anchor="middle">Dane trwałe · bazy danych · sekrety · limity i polityki</text>
-<text x="36" y="799" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" fill="#526b86" text-anchor="start">03   NIEZALEŻNE USŁUGI I ODTWARZANIE</text>
-<rect x="36" y="815" width="490" height="79" rx="12" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/>
-<rect x="52" y="831" width="5" height="45" rx="2" fill="#7764b1" stroke="none" stroke-width="1.25"/>
-<text x="68" y="842" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="650" fill="#17283c" text-anchor="start">Zewnętrzne środowisko produkcyjne</text>
-<text x="68" y="864" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#53677d" text-anchor="start">Kontrolowana promocja zatwierdzonych wydań</text>
-<text x="68" y="881" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Niezależne od dostępności HomeLab</text>
-<rect x="540" y="815" width="504" height="79" rx="12" fill="#fff" stroke="#dbe4ee" stroke-width="1.25"/>
-<rect x="556" y="831" width="5" height="45" rx="2" fill="#7764b1" stroke="none" stroke-width="1.25"/>
-<text x="572" y="842" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="17" font-weight="650" fill="#17283c" text-anchor="start">Niezależny magazyn kopii zapasowych</text>
-<text x="572" y="864" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="400" fill="#53677d" text-anchor="start">Konfiguracja · VM · dane aplikacji · bazy</text>
-<text x="572" y="881" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="start">Regularne testy odtwarzania</text>
-<text x="36" y="925" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#526b86" text-anchor="start">KONCEPCJA DOCELOWA</text>
-<text x="1044" y="925" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="400" fill="#53677d" text-anchor="end">Rozmieszczenie usług i zasoby do ustalenia po zakupie sprzętu.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1020" viewBox="0 0 800 1020" role="img" aria-labelledby="title desc">
+  <title id="title">HomeLab — Cloud Native Software Delivery Platform</title>
+  <desc id="desc">Przepływ wydań: GitHub, Jenkins, GHCR, GitOps, Argo CD. Host zarządzający i host obliczeniowy z izolowanym CI i Kubernetes. Niezależne środowisko produkcyjne oraz kopie zapasowe. Schemat logiczny, nie deklaracja wysokiej dostępności.</desc>
+  <g font-family="Arial, Helvetica, sans-serif">
+  <rect x="0" y="0" width="800" height="1020" rx="14" fill="#0e0e0e" stroke="none" stroke-width="1.5"/>
+  <rect x="20" y="18" width="760" height="984" rx="14" fill="#101010" stroke="#303030" stroke-width="1"/>
+  <text x="33" y="52" font-size="20" font-weight="650" fill="#eef0f3" text-anchor="start">HomeLab</text>
+  <text x="33" y="84" font-size="15" font-weight="400" fill="#d4d7dc" text-anchor="start">Cloud Native Software Delivery Platform</text>
+  <rect x="37" y="104" width="726" height="150" rx="17" fill="#121416" stroke="#535b65" stroke-width="2"/>
+  <text x="57" y="136" font-size="19" font-weight="700" fill="#eef0f3" text-anchor="start">01 — SOFTWARE DELIVERY FLOW</text>
+  <rect x="51" y="158" width="132" height="72" rx="9" fill="#1d2328" stroke="#405565" stroke-width="2"/>
+  <text x="117" y="201" font-size="18" font-weight="650" fill="#f0f2f5" text-anchor="middle">GitHub</text>
+  <path d="M185 194 h7 m-5 -6 6 6 -6 6" fill="none" stroke="#8b96a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="193" y="158" width="132" height="72" rx="9" fill="#1d2328" stroke="#405565" stroke-width="2"/>
+  <text x="259" y="201" font-size="18" font-weight="650" fill="#f0f2f5" text-anchor="middle">Jenkins</text>
+  <path d="M327 194 h7 m-5 -6 6 6 -6 6" fill="none" stroke="#8b96a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="335" y="158" width="132" height="72" rx="9" fill="#1d2328" stroke="#405565" stroke-width="2"/>
+  <text x="401" y="201" font-size="18" font-weight="650" fill="#f0f2f5" text-anchor="middle">GHCR</text>
+  <path d="M469 194 h7 m-5 -6 6 6 -6 6" fill="none" stroke="#8b96a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="477" y="158" width="132" height="72" rx="9" fill="#1d2328" stroke="#405565" stroke-width="2"/>
+  <text x="543" y="201" font-size="18" font-weight="650" fill="#f0f2f5" text-anchor="middle">GitOps</text>
+  <path d="M611 194 h7 m-5 -6 6 6 -6 6" fill="none" stroke="#8b96a3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="619" y="158" width="132" height="72" rx="9" fill="#1d2328" stroke="#405565" stroke-width="2"/>
+  <text x="685" y="201" font-size="18" font-weight="650" fill="#f0f2f5" text-anchor="middle">Argo CD</text>
+  <text x="39" y="294" font-size="19" font-weight="700" fill="#eef0f3" text-anchor="start">02 — INFRASTRUKTURA DOMOWA</text>
+  <rect x="37" y="316" width="233" height="515" rx="17" fill="#15191d" stroke="#64839e" stroke-width="2"/>
+  <text x="57" y="349" font-size="18" font-weight="700" fill="#7193b4" text-anchor="start">HOST 01</text>
+  <text x="57" y="384" font-size="28" font-weight="700" fill="#eef0f3" text-anchor="start">Management</text>
+  <rect x="51" y="407" width="205" height="68" rx="9" fill="#1e252e" stroke="none" stroke-width="1.5"/>
+  <text x="63" y="434" font-size="18" font-weight="650" fill="#eef0f3" text-anchor="start">Jenkins Controller</text>
+  <text x="63" y="458" font-size="16" font-weight="400" fill="#b5bbc4" text-anchor="start">Orkiestracja CI</text>
+  <rect x="51" y="487" width="205" height="68" rx="9" fill="#1e252e" stroke="none" stroke-width="1.5"/>
+  <text x="63" y="514" font-size="18" font-weight="650" fill="#eef0f3" text-anchor="start">Terraform</text>
+  <text x="63" y="538" font-size="16" font-weight="400" fill="#b5bbc4" text-anchor="start">Provisioning</text>
+  <rect x="51" y="567" width="205" height="68" rx="9" fill="#1e252e" stroke="none" stroke-width="1.5"/>
+  <text x="63" y="594" font-size="18" font-weight="650" fill="#eef0f3" text-anchor="start">Ansible</text>
+  <text x="63" y="618" font-size="16" font-weight="400" fill="#b5bbc4" text-anchor="start">Konfiguracja</text>
+  <rect x="51" y="647" width="205" height="68" rx="9" fill="#1e252e" stroke="none" stroke-width="1.5"/>
+  <text x="63" y="674" font-size="18" font-weight="650" fill="#eef0f3" text-anchor="start">Observability</text>
+  <text x="63" y="698" font-size="16" font-weight="400" fill="#b5bbc4" text-anchor="start">Monitoring</text>
+  <rect x="51" y="727" width="205" height="68" rx="9" fill="#1e252e" stroke="none" stroke-width="1.5"/>
+  <text x="63" y="754" font-size="18" font-weight="650" fill="#eef0f3" text-anchor="start">Tailscale / SSH</text>
+  <text x="63" y="778" font-size="16" font-weight="400" fill="#b5bbc4" text-anchor="start">Dostęp</text>
+  <rect x="290" y="316" width="473" height="515" rx="17" fill="#101918" stroke="#298779" stroke-width="2"/>
+  <text x="310" y="349" font-size="18" font-weight="700" fill="#39998c" text-anchor="start">HOST 02</text>
+  <text x="310" y="384" font-size="28" font-weight="700" fill="#eef0f3" text-anchor="start">Compute / Proxmox</text>
+  <rect x="309" y="407" width="436" height="82" rx="11" fill="#132923" stroke="none" stroke-width="1.5"/>
+  <text x="329" y="439" font-size="22" font-weight="650" fill="#eef0f3" text-anchor="start">Izolowany CI Runner</text>
+  <text x="329" y="466" font-size="17" font-weight="400" fill="#eef0f3" text-anchor="start">Jenkins Agent · BuildKit · Testy · Security</text>
+  <rect x="309" y="508" width="436" height="303" rx="15" fill="#141d25" stroke="#6b879f" stroke-width="2"/>
+  <text x="329" y="542" font-size="23" font-weight="700" fill="#eef0f3" text-anchor="start">Kubernetes / K3s</text>
+  <rect x="324" y="560" width="130" height="43" rx="6" fill="#1a2939" stroke="none" stroke-width="1.5"/>
+  <text x="389" y="587" font-size="18" font-weight="400" fill="#eef0f3" text-anchor="middle">Argo CD</text>
+  <rect x="463" y="560" width="130" height="43" rx="6" fill="#1a2939" stroke="none" stroke-width="1.5"/>
+  <text x="528" y="587" font-size="18" font-weight="400" fill="#eef0f3" text-anchor="middle">Helm</text>
+  <rect x="602" y="560" width="130" height="43" rx="6" fill="#1a2939" stroke="none" stroke-width="1.5"/>
+  <text x="667" y="587" font-size="18" font-weight="400" fill="#eef0f3" text-anchor="middle">Ingress</text>
+  <rect x="324" y="617" width="130" height="122" rx="7" fill="#15292b" stroke="#27504e" stroke-width="2"/>
+  <text x="389" y="644" font-size="18" font-weight="700" fill="#eef0f3" text-anchor="middle">DEV</text>
+  <text x="389" y="677" font-size="16" font-weight="400" fill="#eef0f3" text-anchor="middle">Caeremoniale</text>
+  <text x="389" y="707" font-size="16" font-weight="400" fill="#eef0f3" text-anchor="middle">Aftory</text>
+  <rect x="463" y="617" width="130" height="122" rx="7" fill="#15292b" stroke="#27504e" stroke-width="2"/>
+  <text x="528" y="644" font-size="18" font-weight="700" fill="#eef0f3" text-anchor="middle">TEST</text>
+  <text x="528" y="677" font-size="16" font-weight="400" fill="#eef0f3" text-anchor="middle">Caeremoniale</text>
+  <text x="528" y="707" font-size="16" font-weight="400" fill="#eef0f3" text-anchor="middle">Aftory</text>
+  <rect x="602" y="617" width="130" height="122" rx="7" fill="#15292b" stroke="#27504e" stroke-width="2"/>
+  <text x="667" y="644" font-size="18" font-weight="700" fill="#eef0f3" text-anchor="middle">STAGING</text>
+  <text x="667" y="677" font-size="16" font-weight="400" fill="#eef0f3" text-anchor="middle">Caeremoniale</text>
+  <text x="667" y="707" font-size="16" font-weight="400" fill="#eef0f3" text-anchor="middle">Aftory</text>
+  <rect x="324" y="753" width="408" height="41" rx="7" fill="#262739" stroke="none" stroke-width="1.5"/>
+  <text x="528" y="780" font-size="17" font-weight="400" fill="#eef0f3" text-anchor="middle">Storage · Databases · Secrets</text>
+  <text x="39" y="874" font-size="19" font-weight="700" fill="#eef0f3" text-anchor="start">03 — NIEZALEŻNE USŁUGI</text>
+  <rect x="37" y="894" width="354" height="94" rx="12" fill="#121416" stroke="#939eab" stroke-width="2"/>
+  <text x="57" y="931" font-size="21" font-weight="650" fill="#eef0f3" text-anchor="start">External Production</text>
+  <text x="57" y="961" font-size="17" font-weight="400" fill="#eef0f3" text-anchor="start">Kontrolowana promocja wydań</text>
+  <rect x="410" y="894" width="353" height="94" rx="12" fill="#121416" stroke="#939eab" stroke-width="2"/>
+  <text x="430" y="931" font-size="21" font-weight="650" fill="#eef0f3" text-anchor="start">Backup &amp; Recovery</text>
+  <text x="430" y="961" font-size="17" font-weight="400" fill="#eef0f3" text-anchor="start">Niezależne kopie zapasowe</text>
+  </g>
 </svg>
