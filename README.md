@@ -20,28 +20,9 @@ Pierwsze projekty: Caeremoniale, Aftory oraz kolejne aplikacje. Aftory jest plat
 
 ## Architektura logiczna
 
-```mermaid
-flowchart TD
-    G[GitHub: kod aplikacji i konfiguracja infrastruktury]
-    M[Host zarządzający: Jenkins Controller, IaC, monitoring]
-    C[Host obliczeniowy: izolowany CI Agent]
-    R[Rejestr artefaktów / GHCR]
-    S[Namespace DEV, TEST, STAGING w Kubernetes]
-    P[Zewnętrzne środowisko produkcyjne]
-    K[K3s / Kubernetes + Argo CD + Helm]
-    B[Niezależne kopie zapasowe]
-    G --> M
-    M --> C
-    C --> R
-    R --> K
-    R --> P
-    C --> G
-    G --> K
-    K --> S
-    M -. monitoring .-> P
-    M --> B
-    S --> B
-```
+![HomeLab — architektura logiczna platformy Cloud Native Software Delivery](docs/architecture/homelab-overview.svg)
+
+[Otwórz diagram SVG w pełnym rozmiarze](docs/architecture/homelab-overview.svg)
 
 Schemat pokazuje odpowiedzialności, nie fizyczne połączenia ani gotowe reguły dostępu.
 
