@@ -16,7 +16,7 @@ Pierwsze projekty: Caeremoniale, Aftory oraz kolejne aplikacje. Aftory jest plat
 - Każde narzędzie ma konkretną odpowiedzialność; unikamy dublowania funkcji i nieuzasadnionej złożoności.
 - Izolacja CI, środowisk testowych, dostępu produkcyjnego i ewentualnych danych prywatnych.
 - Produkcja pozostaje niezależna od dostępności domowej infrastruktury; brak deklaracji HA przy dwóch hostach.
-- Dobór zasobów, platformy wirtualizacji i szczegółowej topologii po zakupie i pomiarach. Na razie bez modeli, parametrów sprzętu, adresów IP, nazw rzeczywistych hostów i danych dostępowych.
+- Dobór zasobów, platformy wirtualizacji i szczegółowej topologii po zakupie i pomiarach. Wybrane modele i podstawowe parametry sprzętu dokumentujemy w sekcji architektury fizycznej; nie publikujemy rzeczywistych adresów IP, nazw hostów ani danych dostępowych.
 
 ## Architektura logiczna
 
@@ -39,6 +39,24 @@ Schemat pokazuje odpowiedzialności, nie fizyczne połączenia ani gotowe reguł
 | Development / compatibility | Docker Compose | Lokalne uruchamianie, testy integracyjne i środowiska odbiorców niewykorzystujące Kubernetes |
 
 Wybory narzędzi są propozycją architektoniczną, a nie potwierdzoną implementacją. Terraform i Ansible mają rozdzielone zakresy: tworzenie zasobów i konfiguracja systemów. Jenkins Controller nie wykonuje buildów (zero executorów). Agent nie otrzymuje nieograniczonego dostępu do hosta ani sekretów produkcyjnych.
+
+## Architektura fizyczna — szafa RACK
+
+Planowany układ kompaktowej szafy RACK 10″ 6U, z dwoma hostami fizycznymi i wyposażeniem sieciowym.
+
+![HomeLab — planowany układ szafy RACK 10″ 6U](docs/architecture/homelab-rack-6u.svg)
+
+[Otwórz diagram SVG w pełnym rozmiarze](docs/architecture/homelab-rack-6u.svg)
+
+| Pozycja | Wyposażenie | Rola |
+|---|---|---|
+| 6U | Patch panel, 12 × RJ45 | Organizacja okablowania |
+| 5U | Switch, 8 × 1 GbE | Łączność sieciowa |
+| 4U | Router | LAN / WAN |
+| 3U | Dell OptiPlex 5080 Micro, 32 GB RAM, 256 GB NVMe | Compute |
+| 1–2U | Fujitsu S720 | Infrastructure / Management |
+
+Planowane jest również umieszczenie listwy zasilającej PDU z tyłu szafy, jeżeli pozwolą na to głębokość i okablowanie. Diagram jest poglądowy; zakup szafy, dobór półek, dopasowanie routera, wymiary użytkowe i wentylacja wymagają jeszcze weryfikacji. Nie przedstawia stanu wdrożonego ani rzeczywistej topologii sieci.
 
 ## Model dostarczania oprogramowania
 
