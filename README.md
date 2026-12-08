@@ -83,7 +83,7 @@ Dostęp do produkcji jest odseparowany od zwykłego CI. Nie uruchamiamy niezaufa
 Decyzja z 2026-12-06: Kubernetes jest obowiązkowym elementem docelowego HomeLab i podstawowym runtime aplikacji. Preferujemy K3s ze względu na zasoby; ostateczny układ control plane/worker oraz wirtualizacji ustalimy po zakupie sprzętu. Początkowo wystarczy pojedynczy węzeł, bez deklaracji HA. Helm i Argo CD wchodzą do podstawowego procesu dostarczania. Jenkins odpowiada za CI, a Argo CD za uzgadnianie stanu wdrożeń; Ansible nie zarządza tymi samymi zasobami aplikacji równolegle. Docker Compose pozostaje wspierany dla lokalnego developmentu i symulacji środowisk odbiorców.
 
 - Kubernetes: Deployments, Services, ingress/TLS, probes, limity zasobów, RBAC, trwałość danych, polityki sieciowe, rolling updates i self-healing.
-- Helm: chart aplikacji z oddzielną konfiguracją środowisk; bez sekretów w Git.
+- Helm: chart aplikacji z oddzielną konfiguracją środowisk; bez jawnych sekretów w Git; zaszyfrowane manifesty środowisk w prywatnym GitOps.
 - Argo CD: deklaratywna konfiguracja w Git, kontrolowana promocja digestu, wykrywanie driftu, synchronizacja i rollback przez Git.
 - DEV/TEST/STAGING: logiczne środowiska w namespace; namespace sam w sobie nie jest granicą bezpieczeństwa — wymagane RBAC, limity i właściwe polityki sieciowe. Nie wszystkie środowiska muszą pracować równocześnie.
 - CI i dostęp administracyjny są odseparowane od aplikacji; agent nie wymaga szerokich uprawnień do klastra.
@@ -131,6 +131,14 @@ Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po
 - Ograniczyć dostęp za pomocą ACL/grants, firewall i tożsamości urządzeń; nie reklamować całej domowej LAN bez potrzeby. Fujitsu może pełnić rolę routera podsieci administracyjnej. VPS nie otrzymuje ogólnego dostępu do HomeLab. Dopuszczone są wyłącznie potrzebne przepływy monitoringu i backupu.
 - Cloudflare i Tailscale działają równolegle; publiczny ruch produkcyjny nie przechodzi przez HomeLab ani tailnet. Awaria Tailscale ogranicza administrację, a nie publiczne działanie aplikacji. W razie ograniczeń TUN na VPS należy zweryfikować tryb userspace i dostęp awaryjny u dostawcy.
 - Dokumentacja: [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/), [Tailscale subnet routers](https://tailscale.com/docs/features/subnet-routers), [Argo CD auto sync](https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/).
+
+### Zarządzanie sekretami — zaakceptowany plan
+
+- Sealed Secrets i kubeseal dla GitOps: oddzielny kontroler i klucze w K3s TEST i PROD; aplikacje konsumują zwykłe Kubernetes Secrets. Argo CD nie odszyfrowuje manifestów. Włączyć szyfrowanie Secrets at rest w K3s (preferowany secretbox po potwierdzeniu wersji).
+- SOPS + age dla sekretów hostów, Ansible i Terraform; oddzielne klucze i dostęp per środowisko. Jenkins Credentials wyłącznie dla CI, bez sekretów aplikacji PROD ani kluczy odszyfrowujących PROD.
+- Materiały odzyskiwania i hasła administracyjne w KeePassXC lub Bitwarden (wybór konkretnego narzędzia otwarty), z niezależną zaszyfrowaną kopią offline. Klucze Sealed Secrets, age, token K3s, poświadczenia bootstrap i hasła Restic dostępne także po utracie obu hostów; nie przechowywać hasła wyłącznie w kopii, którą otwiera.
+- Sekrety i ich klucze nie trafiają do publicznego repozytorium. Zaszyfrowane manifesty środowisk w prywatnym GitOps; bez plaintextu w Git, logach i artefaktach. Kontroler i wymagane Secret gotowe przed PreSync migracji; test rotacji oraz odtworzenia klastra bez HomeLab.
+- Vault/OpenBao i External Secrets Operator pozostają poza MVP. Szczegóły: [ADR — zarządzanie sekretami](docs/adr/2026-12-08-secrets-management.md).
 
 ### Backup, retencja i Disaster Recovery — zaakceptowany plan
 
@@ -193,8 +201,8 @@ Repozytorium jest publiczne. Nie zapisujemy sekretów, kluczy, tokenów, rzeczyw
 - Rzeczywista topologia sieci, szczegółowe ACL/grants i firewall; weryfikacja magazynu kopii VPS oraz test transferu i odtwarzania.
 - Potwierdzenie zgodności VPS z K3s, containerd, CNI, PVC i Tailscale; pomiar kosztu zasobów Argo CD. Plan produkcyjny pozostaje warunkowy.
 - Audyt Ceremoniale jako pierwszego projektu referencyjnego i analiza istniejących pipeline'ów przed zmianami.
-- Dobór narzędzi IaC, sekretów i monitoringu po weryfikacji wymagań.
+- Dobór szczegółowej konfiguracji IaC, monitoringu, wersji narzędzi sekretów oraz menedżera haseł i procedur bootstrap/rotacji po weryfikacji wymagań.
 - Zasady promocji wydań, testów akceptacyjnych, aktualizacji i rollbacku.
-- Dobór topologii klastra, CNI, ingress, storage, polityk dostępu i budżetu zasobów po zakupie sprzętu; wybór modelu zarządzania sekretami. Docelowo Kubernetes jest wymagany, ale liczba węzłów i konkretne komponenty nie są jeszcze przesądzone.
+- Dobór topologii klastra, CNI, ingress, storage, polityk dostępu i budżetu zasobów po zakupie sprzętu; odbiór zaakceptowanego modelu zarządzania sekretami. Docelowo Kubernetes jest wymagany, ale liczba węzłów i konkretne komponenty nie są jeszcze przesądzone.
 
 Poza zakresem początkowym: usługi smart home, rozbudowana prywatna chmura, deklarowanie HA i wdrożenie produkcyjne przed weryfikacją gotowości VPS i aplikacji. Immich pozostaje opcjonalny i wymaga niezależnej izolacji danych oraz backupu.
