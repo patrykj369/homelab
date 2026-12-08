@@ -42,21 +42,24 @@ Wybory narzędzi są propozycją architektoniczną, a nie potwierdzoną implemen
 
 ## Architektura fizyczna — szafa RACK
 
-Planowany układ kompaktowej szafy RACK 10″ 6U, z dwoma hostami fizycznymi i wyposażeniem sieciowym.
+Planowany układ szafy RACK 10″ 9U z dwoma hostami fizycznymi, wyposażeniem sieciowym i zasilaniem. Widoki przedstawiają planowane połączenia, nie stan wdrożony.
 
-![HomeLab — planowany układ szafy RACK 10″ 6U](docs/architecture/homelab-rack-6u.svg)
-
-[Otwórz diagram SVG w pełnym rozmiarze](docs/architecture/homelab-rack-6u.svg)
+| Widok od przodu | Widok od tyłu |
+|---|---|
+| [![HomeLab — RACK 10″ 9U, przód](docs/architecture/homelab-rack-9u-front.svg)](docs/architecture/homelab-rack-9u-front.svg) | [![HomeLab — RACK 10″ 9U, tył](docs/architecture/homelab-rack-9u-rear.svg)](docs/architecture/homelab-rack-9u-rear.svg) |
 
 | Pozycja | Wyposażenie | Rola |
 |---|---|---|
-| 6U | Patch panel, 12 × RJ45 | Organizacja okablowania |
-| 5U | Switch, 8 × 1 GbE | Łączność sieciowa |
-| 4U | Router | LAN / WAN |
-| 3U | Dell OptiPlex 5080 Micro, 32 GB RAM, 256 GB NVMe | Compute |
-| 1–2U | Fujitsu S720 | Infrastructure / Management |
+| 9U | Patch panel T-Line 10″ 1U, 12 miejsc: 8 keystone Alantec RJ45–RJ45 Cat 6 UTP, 4 zaślepki | Organizacja okablowania |
+| 8U | D-Link DGS-1100-08V2, 8 × 1 GbE | Łączność sieciowa |
+| 7–6U | TP-Link Archer AX17 | LAN / WAN / Wi-Fi |
+| 5–4U | Dell OptiPlex 5080 Micro, 32 GB RAM, 256 GB NVMe | Compute |
+| 3–2U | Fujitsu Futro S720, 8 GB RAM po rozbudowie | Infrastructure / Management |
+| 1U | Listwa zasilająca 4 × 230 V, od tyłu | Zasilanie czterech urządzeń |
 
-Planowane jest również umieszczenie listwy zasilającej PDU z tyłu szafy, jeżeli pozwolą na to głębokość i okablowanie. Diagram jest poglądowy; zakup szafy, dobór półek, dopasowanie routera, wymiary użytkowe i wentylacja wymagają jeszcze weryfikacji. Nie przedstawia stanu wdrożonego ani rzeczywistej topologii sieci.
+Kolory połączeń: czerwony — WAN (2 m, do weryfikacji); zielony — LAN routera (PP01/SW01); niebieski — Dell (PP02/SW02); pomarańczowy — Fujitsu (PP03/SW03). Dla każdego z trzech połączeń LAN przewidziano patchcord Cat 6 U/UTP 0,25 m z przodu oraz 1 m z tyłu. Porty 04–08 pozostają w rezerwie, 09–12 są zaślepione.
+
+Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, miejsce na anteny, głębokość Fujitsu z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. W razie ograniczenia zasięgu Wi-Fi lub braku miejsca na anteny router należy umieścić na górze szafy albo obok niej. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.
 
 ## Model dostarczania oprogramowania
 
