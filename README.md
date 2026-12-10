@@ -133,6 +133,7 @@ HomeLab jest współdzieloną platformą, nie repozytorium architektury aplikacj
 - HomeLab utrzymuje kopie konfiguracji hostów, VM, Jenkins oraz niezależny magazyn zaszyfrowanych kopii aplikacji (Restic; pg_dump dla PostgreSQL). Preferowany transfer inicjowany z HomeLab i minimalne uprawnienia; źródłowy VPS nie ma praw do usuwania niezależnej kopii.
 - Platforma monitoruje poprawność i wiek kopii, ponawia transfer po awarii łączności, zapewnia miejsce na izolowane testy odtworzenia. Nie kopiujemy danych PROD do zwykłego DEV/TEST.
 - Aplikacje definiują własny zakres danych, harmonogram, retencję, RPO/RTO, procedury odzyskiwania i wymagania prawne. Ustalenia Ceremoniale zapisano w jego dokumentacji wdrożeniowej. Politykę kopii samego HomeLab ustalimy niezależnie, odpowiednio do ról usług.
+- Aktualizacja 2026-12-10: dla pierwszego projektu dostawca potwierdził zasadniczą kompatybilność VPS z K3s oraz możliwość użycia dodatkowego sieciowego magazynu kopii. Odbiór rzeczywisty, w tym CNI, pozostaje otwarty. HomeLab pobiera szyfrowane kopie z wydzielonego magazynu przez ograniczone połączenie Tailscale; nie zakłada, że snapshot VPS obejmuje osobny dysk. Testy transferu, opóźnień i odtwarzania pozostają w etapach 08/09/11. Szczegóły konkretnego VPS i warunki jego zakupu pozostają w prywatnym repozytorium aplikacji.
 - Szczegóły interfejsu: [ADR CI/CD i backupy](docs/adr/2026-12-08-ci-cd-backup.md).
 
 ## Roadmapa wysokiego poziomu

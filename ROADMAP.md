@@ -77,13 +77,15 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 ### 08 — Backup Foundation (HomeLab)
 - [ ] Dedykowany magazyn kopii, szyfrowane repozytoria Restic, ograniczony mechanizm pobierania kopii z zewnętrznych źródeł przez prywatny dostęp.
 - [ ] Kopie hostów/VM/Jenkins, alerty o niepowodzeniu i wieku kopii, niezależne materiały odzyskiwania (Bitwarden + szyfrowana kopia offline).
+- [ ] Dla pierwszego projektu sprawdzić ograniczony transfer inicjowany z HomeLab przez Tailscale z dodatkowego magazynu VPS, wolny odczyt/zapis i opóźnienia, ponowienie po przerwaniu łączności, kontrolę integralności oraz brak uprawnień VPS do usunięcia kopii HomeLab. Alertować o nieaktualnych kopiach w obu lokalizacjach.
 - [ ] Uzgodnić retencję samego HomeLab; polityki aplikacji pozostają w ich repozytoriach.
 - **Odbiór:** test transferu i odtworzenia z niezależnego repozytorium, wykrycie przerwanego transferu, ponowienie po odzyskaniu łączności; źródłowy VPS nie ma prawa usuwać kopii domowych.
 
 ### 09 — Przygotowanie VPS (Ceremoniale)
-- [ ] Potwierdzić kompatybilność wybranego VPS z K3s/containerd, cgroups, siecią/CNI, storage/PVC i Tailscale; w razie ograniczeń ponownie ocenić dostawcę.
+- [x] Uzyskać deklarację dostawcy dotyczącą podstawowej kompatybilności K3s/containerd, cgroups, storage/PVC, polityk sieciowych i TUN (2026-12-10). Nie jest to odbiór techniczny.
+- [ ] Wykonać testy K3s, Flannel/VXLAN (niepotwierdzony przez dostawcę), DNS, sieci podów, NetworkPolicy, Local Path, Traefik, Tailscale, restartu i aktualizacji na docelowym VPS. Wykorzystać okres testowy deklarowany przez dostawcę; szczegóły i termin w prywatnej dokumentacji aplikacji. W razie ograniczeń ponownie ocenić dostawcę.
 - [ ] Przygotować konfigurację dedykowanego VPS w repozytorium aplikacji: Ansible/bootstrap, hardening, K3s PROD, Argo CD PROD, Sealed Secrets, Cloudflare Tunnel i Tailscale.
-- [ ] Zweryfikować magazyn kopii VPS, szyfrowanie, monitoring i budżet zasobów.
+- [ ] Zweryfikować dodatkowy sieciowy magazyn kopii VPS (nie do aktywnych danych), rzeczywisty mount, wydajność, szyfrowanie, monitoring i budżet zasobów, w tym Argo CD i backup. Nie zakładać, że kopia dysku systemowego obejmuje osobny magazyn. Szczegółowa checklista odbioru należy do Ceremoniale.
 - **Odbiór:** niezależny klaster i GitOps PROD działają na docelowym VPS, dostęp administracyjny jest prywatny, publiczny HTTPS i zasoby potwierdzone na danych testowych; brak zależności runtime od HomeLab.
 
 ### 10 — Ceremoniale PROD (Ceremoniale)
