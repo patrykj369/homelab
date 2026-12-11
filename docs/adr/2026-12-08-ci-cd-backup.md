@@ -9,3 +9,7 @@ HomeLab utrzymuje kopie własnej konfiguracji, VM i Jenkins oraz niezależny mag
 
 ## Konsekwencje
 Brak zależności wykonawczej PROD od domowego Jenkins, VPN ani magazynu sekretów. Niezależne instancje Argo CD wymagają własnego budżetu zasobów. Brak HA na pojedynczym węźle. Szczegóły: [README](../../README.md). Model zarządzania sekretami został zatwierdzony w [ADR — Secrets Management](2026-12-08-secrets-management.md); implementacja i odbiór pozostają otwarte.
+
+## Uzupełnienie 2026-12-10 — kontrakt backupu z zewnętrznego VPS
+
+Dla pierwszej aplikacji uzyskano deklarację dostawcy o obsłudze K3s i dodatkowego wolnego sieciowego magazynu, odrębnego od dysku systemowego. Nie zakładamy, że kopia VPS obejmuje dodatkowy magazyn. Aplikacja używa go tylko do backupów, kontroluje rzeczywiste montowanie przed zapisem i sygnalizuje brak mountu/pojemności. HomeLab odbiera wyłącznie szyfrowane kopie przez ograniczony dostęp Tailscale, inicjuje transfer, monitoruje wiek i integralność kopii oraz ponawia nieudane pobrania. Awaria domu nie blokuje kopii VPS; VPS nie ma uprawnień do usuwania kopii domowych. Test wydajności i pełne odtworzenie muszą potwierdzić cele aplikacji. To ustalenie projektowe na podstawie deklaracji dostawcy, nie wykonane testy. Szczegółowe parametry dostawcy, konfiguracja jego dysku i procedura odbioru pozostają w prywatnym repozytorium Ceremoniale zgodnie z granicami odpowiedzialności.
