@@ -1,6 +1,6 @@
 # HomeLab — Software Delivery & Infrastructure Automation
 
-> Status: koncepcja z decyzjami z 2026-12-08. Dokument opisuje plan, nie stan wdrożony.
+> Status (2026-12-13): przygotowanie sprzętu w trakcie. Hosty i wyposażenie sieciowe dostarczone; oczekujemy na szafę 9U. Diagramy przedstawiają uzgodniony plan, nie stan wdrożony.
 
 ## Cel
 
@@ -57,7 +57,36 @@ Planowany układ szafy RACK 10″ 9U z dwoma hostami fizycznymi, wyposażeniem s
 | 3–2U | Fujitsu Futro S720, 8 GB RAM po rozbudowie | Infrastructure / Management |
 | 1U | Listwa zasilająca 4 × 230 V, od tyłu | Zasilanie czterech urządzeń |
 
-Kolory połączeń: czerwony — WAN (2 m, do weryfikacji); zielony — LAN routera (PP01/SW01); niebieski — Dell (PP02/SW02); pomarańczowy — Fujitsu (PP03/SW03). Dla każdego z trzech połączeń LAN przewidziano patchcord Cat 6 U/UTP 0,25 m z przodu oraz 1 m z tyłu. Porty 04–08 pozostają w rezerwie, 09–12 są zaślepione.
+### Topologia sieci i mapowanie portów
+
+![HomeLab — topologia sieci](docs/architecture/homelab-network-topology.svg)
+
+[Otwórz diagram SVG w pełnym rozmiarze](docs/architecture/homelab-network-topology.svg)
+
+Router Starlink na pierwszym piętrze pozostaje aktywny (Wi-Fi dla tego piętra); antena jest połączona z nim przewodem zasilająco-transmisyjnym. Oddzielny przewód Ethernet prowadzi do routera Xiaomi zapewniającego dodatkowy zasięg Wi-Fi. Drugi przewód Ethernet z routera Starlink trafia bezpośrednio do WAN Archera AX17 w szafie na parterze. Nie włączamy Bypass Mode. Archer zachowuje Wi-Fi na parterze, a jego LAN 1 łączymy przez PP01 z SW01 D-Linka. LAN 2 i 3 pozostają wolne.
+
+D-Link jest centralnym switchem wszystkich pięciu połączeń przewodowych. Każde połączenie LAN przechodzi przez odpowiadający mu pasywny keystone RJ45–RJ45. Porty 01–05 switcha i patchpanelu są przeznaczone do użycia, 06–08 są wolne, a miejsca 09–12 patchpanelu zaślepione. WAN nie przechodzi przez switch ani patchpanel.
+
+| Switch | Patchpanel | Urządzenie / port | Kolor | Przód | Tył |
+|---|---|---|---|---|---|
+| SW01 | PP01 | Archer LAN 1 | Zielony | 0,25 m | 1 m |
+| SW02 | PP02 | Dell 5080 LAN | Niebieski | 0,25 m | 1 m |
+| SW03 | PP03 | Fujitsu S720 LAN | Pomarańczowy | 0,25 m | 1 m |
+| SW04 | PP04 | PC 01 | Czarny (plan) | 0,25 m (plan) | Istniejący przewód, długość do pomiaru |
+| SW05 | PP05 | PC 02 | Szary (plan) | 0,25 m (plan) | Istniejący przewód, długość do pomiaru |
+| SW06–08 | PP06–08 | Rezerwa | — | — | — |
+| — | PP09–12 | Zaślepki | — | — | — |
+
+WAN: istniejący przewód Starlink → Archer, czerwone oznaczenie na schemacie (długość i rzeczywisty kolor do weryfikacji). Łącznie pięć krótkich patchcordów z przodu, pięć przewodów od tyłu (w tym dwa istniejące do PC) i jeden przewód WAN. Kolory dla PC oraz długości krótkich patchcordów są planowane do potwierdzenia przy montażu; nie zakładamy dodatkowych zakupów bez sprawdzenia zapasu.
+
+Tryby pracy routerów Archer i Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; dwa PC można awaryjnie przepiąć do wolnych portów LAN Archera.
+
+### Stan sprzętu — 2026-12-13
+
+- Dell: i5-10500T, 2 × 16 GB SK Hynix DDR4 w Dual Channel, Samsung PM991a NVMe 256 GB (SMART 97%, 29°C, 1504 h, brak błędów integralności); zgłoszone pozytywne testy obciążeniowe do 60°C. Oryginalna kieszeń SATA 2,5″ jest obecna; dwie dodatkowe przeznaczone do zwrotu.
+- Dodatkowy SSD Crucial SATA przeznaczony na kopie: zgłoszone 99% kondycji i około 30°C; model i pojemność do potwierdzenia (wcześniej planowano BX500 480 GB). Kopia na drugim dysku nie chroni przed utratą całego hosta.
+- Fujitsu: rozbudowa do 8 GB RAM zakończona, potwierdzono poprawne uruchomienie; pełna diagnostyka nadal otwarta.
+- Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U pozostaje w dostawie. Montaż i końcowy odbiór nie zostały jeszcze wykonane.
 
 Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, miejsce na anteny, głębokość Fujitsu z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. W razie ograniczenia zasięgu Wi-Fi lub braku miejsca na anteny router należy umieścić na górze szafy albo obok niej. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.
 
@@ -103,7 +132,7 @@ Dokumentacja: [K3s](https://docs.k3s.io/), [Kubernetes](https://kubernetes.io/do
 | Fujitsu S720 (8 GB RAM, 128 GB SSD po rozbudowie RAM) | Debian, Docker; management poza K3s | Jenkins Controller (0 executorów), Ansible, Tailscale, opcjonalny router podsieci administracyjnej, Uptime Kuma, obsługa kopii i alertów |
 | Dell OptiPlex 5080 Micro (i5-10500T, 32 GB RAM, 256 GB NVMe) | Preferowany Proxmox VE; compute | Izolowane VM dla Jenkins Agent / BuildKit / Trivy oraz K3s DEV/TEST, lokalne Argo CD, testowe bazy, Prometheus/Grafana; opcjonalny GitHub Runner tylko dla uzasadnionych zadań |
 
-Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po diagnostyce sprzętu oraz pomiarach. Ciężkie buildy nie działają na Fujitsu. Dysk backupowy HomeLab wymaga osobnego doboru.
+Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po diagnostyce sprzętu oraz pomiarach. Ciężkie buildy nie działają na Fujitsu. Dysk SATA Crucial został zakupiony z przeznaczeniem na backup; model, pojemność, pełny SMART oraz konfiguracja i testy odtwarzania pozostają do potwierdzenia.
 
 HomeLab jest współdzieloną platformą, nie repozytorium architektury aplikacji. Dedykowane serwery PROD, runtime, topologie aplikacji, ich limity, SLO i polityki danych należą do repozytoriów aplikacji. HomeLab udostępnia CI, TEST, prywatny dostęp administracyjny, monitoring i niezależny magazyn kopii poprzez uzgodnione interfejsy. Produkcja nie zależy od dostępności domu. Szczegóły: [ADR — granice odpowiedzialności](docs/adr/2026-12-08-platform-boundaries.md).
 
@@ -183,8 +212,8 @@ Repozytorium jest publiczne. Nie zapisujemy sekretów, kluczy, tokenów, rzeczyw
 
 ## Otwarte decyzje
 
-- Diagnostyka wybranych hostów i dokładna alokacja CPU, RAM i dysków; dobór niezależnego dysku backupowego.
-- Rzeczywista topologia sieci, szczegółowe ACL/grants i firewall; weryfikacja interfejsu odbioru kopii oraz test transferu i odtwarzania.
+- Diagnostyka wybranych hostów i dokładna alokacja CPU, RAM i dysków; potwierdzenie modelu, pojemności i pełnego SMART zakupionego dysku backupowego oraz test niezależnej kopii.
+- Odbiór fizyczny uzgodnionej topologii sieci, tryby routerów, adresacja, szczegółowe ACL/grants i firewall; weryfikacja interfejsu odbioru kopii oraz test transferu i odtwarzania.
 - Onboarding pierwszego projektu referencyjnego i weryfikacja wspólnych szablonów CI/CD.
 - Dobór szczegółowej konfiguracji IaC, monitoringu, wersji narzędzi sekretów oraz procedur bootstrap/rotacji po weryfikacji wymagań.
 - Zasady promocji wydań, testów akceptacyjnych, aktualizacji i rollbacku.

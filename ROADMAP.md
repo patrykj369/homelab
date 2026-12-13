@@ -12,13 +12,13 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - Bez terminów i sztywnych budżetów zasobów przed pomiarami. Nie instalować całego stacku naraz.
 - HomeLab jest współdzieloną platformą, a repozytorium aplikacji jest źródłem prawdy o jej architekturze, CI specyficznym dla aplikacji, konfiguracji TEST/PROD i dedykowanym VPS. Nie zarządzać tym samym zasobem w dwóch repozytoriach.
 - Publiczne repozytorium HomeLab nie zawiera sekretów, stanów Terraform, rzeczywistej adresacji ani prywatnych danych.
-- Status początkowy: plan zaakceptowany; nie potwierdzono ukończenia żadnego etapu. Zakup lub wybór sprzętu nie zastępuje odbioru.
+- Status na 2026-12-13: etap 01 w trakcie; nie potwierdzono ukończenia żadnego etapu. Zakup lub wybór sprzętu nie zastępuje odbioru.
 
 ## Plan realizacji
 
 | ID | Etap | Repozytorium odpowiedzialne | Status |
 | --- | --- | --- | --- |
-| 01 | Przygotowanie sprzętu | HomeLab | Do realizacji |
+| 01 | Przygotowanie sprzętu | HomeLab | W trakcie |
 | 02 | Management i wirtualizacja | HomeLab | Do realizacji |
 | 03 | Infrastructure as Code | HomeLab | Do realizacji |
 | 04 | Jenkins Foundation | HomeLab | Do realizacji |
@@ -34,6 +34,10 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 ## Infrastructure Foundation
 
 ### 01 — Przygotowanie sprzętu (HomeLab)
+- [x] Odebrać Dell 5080 (32 GB), rozbudować Fujitsu do 8 GB i potwierdzić jego uruchomienie; odebrać dodatkowy SSD SATA, D-Link, patchpanel, keystony, patchcordy oraz PDU. Stan wstępny z 2026-12-13; model i pojemność dodatkowego SSD do potwierdzenia.
+- [x] Uzgodnić plan sieci: Starlink → Archer WAN; LAN 1 Archera przez PP01 do SW01; Dell, Fujitsu i dwa PC przez PP02–05 / SW02–05; zachować Wi-Fi Starlinka i odgałęzienie Xiaomi. Zaktualizowano planowane diagramy i mapowanie w README.
+- [ ] Odebrać szafę 10″ 9U, zmontować wyposażenie, zweryfikować długości i kolory przewodów (PC 01 czarny, PC 02 szary — plan), testy wszystkich połączeń i zasilania.
+- [ ] Zakończyć diagnostykę: Dell zgłoszone pozytywne testy obciążenia do 60°C, NVMe SMART 97%; SSD SATA 99% i około 30°C; pełny SMART, RAM, BIOS, LAN i odbiór obu hostów pozostają otwarte.
 - [ ] Zweryfikować Fujitsu S720 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
