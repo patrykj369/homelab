@@ -1,6 +1,6 @@
 # HomeLab — Software Delivery & Infrastructure Automation
 
-> Status (2026-12-13): przygotowanie sprzętu w trakcie. Hosty i wyposażenie sieciowe dostarczone; oczekujemy na szafę 9U. Diagramy przedstawiają uzgodniony plan, nie stan wdrożony.
+> Status (2026-12-14): przygotowanie sprzętu i montaż szafy 9U w trakcie. Hosty i wyposażenie sieciowe dostarczone. Diagramy przedstawiają uzgodniony plan, nie stan wdrożony.
 
 ## Cel
 
@@ -51,11 +51,15 @@ Planowany układ szafy RACK 10″ 9U z dwoma hostami fizycznymi, wyposażeniem s
 | Pozycja | Wyposażenie | Rola |
 |---|---|---|
 | 9U | Patch panel T-Line 10″ 1U, 12 miejsc: 8 keystone Alantec RJ45–RJ45 Cat 6 UTP, 4 zaślepki | Organizacja okablowania |
+| 9U (tył) | Listwa zasilająca 4 × 230 V, gniazda skierowane do tyłu / na zewnątrz | Zasilanie czterech urządzeń |
 | 8U | D-Link DGS-1100-08V2, 8 × 1 GbE | Łączność sieciowa |
-| 7–6U | TP-Link Archer AX17 | LAN / WAN / Wi-Fi |
-| 5–4U | Dell OptiPlex 5080 Micro, 32 GB RAM, 256 GB NVMe | Compute |
-| 3–2U | Fujitsu Futro S720, 8 GB RAM po rozbudowie | Infrastructure / Management |
-| 1U | Listwa zasilająca 4 × 230 V, od tyłu | Zasilanie czterech urządzeń |
+| 7–6U | Wolna przestrzeń nad routerem | Anteny Wi-Fi |
+| 5U | TP-Link Archer AX17 | LAN / WAN / Wi-Fi |
+| 4U | Wolna przestrzeń | Wentylacja i serwis |
+| 3U | Dell OptiPlex 5080 Micro, 32 GB RAM, 256 GB NVMe | Compute |
+| 2–1U | Fujitsu Futro S720, 8 GB RAM, umieszczony na dnie | Infrastructure / Management |
+
+Aktualizacja układu 2026-12-14: patchpanel i PDU współdzielą 9U, ale znajdują się na przeciwnych stronach szafy. Złącza patchpanelu na widoku tylnym pokazano jako rzut pomocniczy za PDU, nie jako dodatkowy poziom. Zaślepka 4U jest opcjonalna (preferowana perforowana); na razie przestrzeń pozostaje otwarta. Dopasowanie półek, anten i wtyczek oraz długości kabli należy zweryfikować podczas montażu.
 
 ### Topologia sieci i mapowanie portów
 
@@ -86,7 +90,7 @@ Tryby pracy routerów Archer i Xiaomi, adresacja, DHCP i reguły dostępu pozost
 - Dell: i5-10500T, 2 × 16 GB SK Hynix DDR4 w Dual Channel, Samsung PM991a NVMe 256 GB (SMART 97%, 29°C, 1504 h, brak błędów integralności); zgłoszone pozytywne testy obciążeniowe do 60°C. Oryginalna kieszeń SATA 2,5″ jest obecna; dwie dodatkowe przeznaczone do zwrotu.
 - Dodatkowy SSD Crucial SATA przeznaczony na kopie: zgłoszone 99% kondycji i około 30°C; model i pojemność do potwierdzenia (wcześniej planowano BX500 480 GB). Kopia na drugim dysku nie chroni przed utratą całego hosta.
 - Fujitsu: rozbudowa do 8 GB RAM zakończona, potwierdzono poprawne uruchomienie; pełna diagnostyka nadal otwarta.
-- Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U pozostaje w dostawie. Montaż i końcowy odbiór nie zostały jeszcze wykonane.
+- Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U dostarczona 2026-12-14; montaż w toku, końcowy odbiór pozostaje otwarty.
 
 Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, miejsce na anteny, głębokość Fujitsu z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. W razie ograniczenia zasięgu Wi-Fi lub braku miejsca na anteny router należy umieścić na górze szafy albo obok niej. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.
 
