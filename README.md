@@ -1,6 +1,6 @@
 # HomeLab — Software Delivery & Infrastructure Automation
 
-> Status (2026-12-14): przygotowanie sprzętu i montaż szafy 9U w trakcie. Hosty i wyposażenie sieciowe dostarczone. Diagramy przedstawiają uzgodniony plan, nie stan wdrożony.
+> Status (2026-12-15): Proxmox VE na Dellu zainstalowany, zaktualizowany i zweryfikowany po restarcie; lokalny magazyn kopii oraz podstawowa diagnostyka działają. Przygotowanie Fujitsu, montaż szafy i hardening pozostają w toku. Diagramy przedstawiają uzgodniony plan, nie pełny stan wdrożony.
 
 ## Cel
 
@@ -29,7 +29,7 @@ Schemat pokazuje odpowiedzialności, nie fizyczne połączenia ani gotowe reguł
 | Warstwa | Planowane rozwiązania | Odpowiedzialność |
 |---|---|---|
 | Management | Debian, Jenkins Controller, Ansible, Terraform/OpenTofu | Orkiestracja, konfiguracja, provisioning |
-| Compute | Preferowany Proxmox VE, Linux VM, Jenkins Agent, Docker/BuildKit | Izolowane buildy, testy i środowiska aplikacji |
+| Compute | Proxmox VE (zainstalowany), Linux VM, Jenkins Agent, Docker/BuildKit | Izolowane buildy, testy i środowiska aplikacji |
 | Delivery | GitHub, GHCR, Helm, Argo CD | Wersjonowane artefakty, deklaratywne wdrożenia i promocja wydań |
 | Runtime | Kubernetes (preferowane K3s), Ingress, Service, PVC | Podstawowe środowisko uruchamiania aplikacji i testów |
 | Security | Trivy, Semgrep, Gitleaks, SBOM, Cosign, OWASP ZAP | Kontrola kodu, zależności, obrazów i wydań |
@@ -85,10 +85,11 @@ WAN: istniejący przewód Starlink → Archer, czerwone oznaczenie na schemacie 
 
 Tryby pracy routerów Archer i Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; dwa PC można awaryjnie przepiąć do wolnych portów LAN Archera.
 
-### Stan sprzętu — 2026-12-13
+### Stan sprzętu — 2026-12-15
 
 - Dell: i5-10500T, 2 × 16 GB SK Hynix DDR4 w Dual Channel, Samsung PM991a NVMe 256 GB (SMART 97%, 29°C, 1504 h, brak błędów integralności); zgłoszone pozytywne testy obciążeniowe do 60°C. Oryginalna kieszeń SATA 2,5″ jest obecna; dwie dodatkowe przeznaczone do zwrotu.
-- Dodatkowy SSD Crucial SATA przeznaczony na kopie: zgłoszone 99% kondycji i około 30°C; model i pojemność do potwierdzenia (wcześniej planowano BX500 480 GB). Kopia na drugim dysku nie chroni przed utratą całego hosta.
+- Dodatkowy SSD Crucial BX500 480 GB (CT480BX500SSD1): SMART PASSED, 99% szacowanej żywotności, pełny test zakończony bez błędów; 36°C w końcowym odczycie. Skonfigurowano ext4 i dedykowany magazyn `backup-local`. Kopia na drugim dysku nie chroni przed utratą całego hosta.
+- Dell: BIOS zaktualizowany i skonfigurowany; Proxmox VE 9.3.1, kernel 7.0.14-34-pve po aktualizacji, VT-x aktywne, 12 wątków, 31 GiB RAM widoczne w systemie. Łączność LAN, DNS, repozytoria APT, restart i automatyczny mount magazynu zweryfikowane. Test powrotu zasilania pozostaje otwarty.
 - Fujitsu: rozbudowa do 8 GB RAM zakończona, potwierdzono poprawne uruchomienie; pełna diagnostyka nadal otwarta.
 - Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U dostarczona 2026-12-14; montaż w toku, końcowy odbiór pozostaje otwarty.
 
@@ -134,9 +135,21 @@ Dokumentacja: [K3s](https://docs.k3s.io/), [Kubernetes](https://kubernetes.io/do
 | Zasób | Platforma i rola | Planowane usługi |
 |---|---|---|
 | Fujitsu S720 (8 GB RAM, 128 GB SSD po rozbudowie RAM) | Debian, Docker; management poza K3s | Jenkins Controller (0 executorów), Ansible, Tailscale, opcjonalny router podsieci administracyjnej, Uptime Kuma, obsługa kopii i alertów |
-| Dell OptiPlex 5080 Micro (i5-10500T, 32 GB RAM, 256 GB NVMe) | Preferowany Proxmox VE; compute | Izolowane VM dla Jenkins Agent / BuildKit / Trivy oraz K3s DEV/TEST, lokalne Argo CD, testowe bazy, Prometheus/Grafana; opcjonalny GitHub Runner tylko dla uzasadnionych zadań |
+| Dell OptiPlex 5080 Micro (i5-10500T, 32 GB RAM, 256 GB NVMe) | Proxmox VE 9.3.1 (zainstalowany); compute | Izolowane VM dla Jenkins Agent / BuildKit / Trivy oraz K3s DEV/TEST, lokalne Argo CD, testowe bazy, Prometheus/Grafana; opcjonalny GitHub Runner tylko dla uzasadnionych zadań |
 
-Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po diagnostyce sprzętu oraz pomiarach. Ciężkie buildy nie działają na Fujitsu. Dysk SATA Crucial został zakupiony z przeznaczeniem na backup; model, pojemność, pełny SMART oraz konfiguracja i testy odtwarzania pozostają do potwierdzenia.
+Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po diagnostyce sprzętu oraz pomiarach. Ciężkie buildy nie działają na Fujitsu. Dysk SATA Crucial BX500 480 GB został skonfigurowany jako `backup-local` (ext4, około 435 GiB dostępne po optymalizacji). Montowanie po restarcie i test utworzenia pliku potwierdzono; harmonogram kopii, test odtworzenia i niezależna kopia pozostają do realizacji.
+
+### Stan hypervisora — 2026-12-15
+
+| Storage | Nośnik | Przeznaczenie | Stan |
+|---|---|---|---|
+| `local` | NVMe, ext4, ok. 67,6 GiB systemu plików | ISO, szablony LXC, import; system współdzieli root | Aktywny, backup wyłączony |
+| `local-lvm` | NVMe, LVM-thin, 140,9 GiB | Dyski VM i LXC | Aktywny, pusty |
+| `backup-local` | SATA, ext4, ok. 439 GiB systemu plików | Backupy VZDump | Aktywny, mount po restarcie potwierdzony |
+
+Repozytoria Debian i PVE No-Subscription aktywne; Enterprise i Ceph Enterprise wyłączone. Zabezpieczenie GDS aktywowane przez parametr kernela; MMIO/SMT pozostaje decyzją bezpieczeństwa. SMART i odczyt temperatur działają, ręczny TRIM obu SSD potwierdzony. Automatyczny TRIM magazynu backupowego i czujnik Dell SMM wymagają weryfikacji. Nie utworzono jeszcze VM ani LXC.
+
+Szczegóły, polecenia i lista otwartych punktów: [Runbook — instalacja i odbiór Proxmox VE](docs/runbooks/2026-12-15-proxmox-foundation.md).
 
 HomeLab jest współdzieloną platformą, nie repozytorium architektury aplikacji. Dedykowane serwery PROD, runtime, topologie aplikacji, ich limity, SLO i polityki danych należą do repozytoriów aplikacji. HomeLab udostępnia CI, TEST, prywatny dostęp administracyjny, monitoring i niezależny magazyn kopii poprzez uzgodnione interfejsy. Produkcja nie zależy od dostępności domu. Szczegóły: [ADR — granice odpowiedzialności](docs/adr/2026-12-08-platform-boundaries.md).
 
@@ -216,7 +229,7 @@ Repozytorium jest publiczne. Nie zapisujemy sekretów, kluczy, tokenów, rzeczyw
 
 ## Otwarte decyzje
 
-- Diagnostyka wybranych hostów i dokładna alokacja CPU, RAM i dysków; potwierdzenie modelu, pojemności i pełnego SMART zakupionego dysku backupowego oraz test niezależnej kopii.
+- Dokończenie odbioru Fujitsu i fizycznej sieci, test powrotu zasilania Della, weryfikacja automatycznego TRIM magazynu backupowego i czujnika SMM; dokładna alokacja CPU, RAM i dysków oraz test niezależnej kopii.
 - Odbiór fizyczny uzgodnionej topologii sieci, tryby routerów, adresacja, szczegółowe ACL/grants i firewall; weryfikacja interfejsu odbioru kopii oraz test transferu i odtwarzania.
 - Onboarding pierwszego projektu referencyjnego i weryfikacja wspólnych szablonów CI/CD.
 - Dobór szczegółowej konfiguracji IaC, monitoringu, wersji narzędzi sekretów oraz procedur bootstrap/rotacji po weryfikacji wymagań.

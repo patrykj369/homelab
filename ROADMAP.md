@@ -12,14 +12,14 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - Bez terminów i sztywnych budżetów zasobów przed pomiarami. Nie instalować całego stacku naraz.
 - HomeLab jest współdzieloną platformą, a repozytorium aplikacji jest źródłem prawdy o jej architekturze, CI specyficznym dla aplikacji, konfiguracji TEST/PROD i dedykowanym VPS. Nie zarządzać tym samym zasobem w dwóch repozytoriach.
 - Publiczne repozytorium HomeLab nie zawiera sekretów, stanów Terraform, rzeczywistej adresacji ani prywatnych danych.
-- Status na 2026-12-13: etap 01 w trakcie; nie potwierdzono ukończenia żadnego etapu. Zakup lub wybór sprzętu nie zastępuje odbioru.
+- Status na 2026-12-15: etapy 01 i 02 w trakcie (częściowy odbiór sprzętu i uruchomiony hypervisor). Żaden pełny etap nie został jeszcze zamknięty. Zakup lub wybór sprzętu nie zastępuje odbioru.
 
 ## Plan realizacji
 
 | ID | Etap | Repozytorium odpowiedzialne | Status |
 | --- | --- | --- | --- |
 | 01 | Przygotowanie sprzętu | HomeLab | W trakcie |
-| 02 | Management i wirtualizacja | HomeLab | Do realizacji |
+| 02 | Management i wirtualizacja | HomeLab | W trakcie |
 | 03 | Infrastructure as Code | HomeLab | Do realizacji |
 | 04 | Jenkins Foundation | HomeLab | Do realizacji |
 | 05 | Pierwszy pipeline CI | Ceremoniale | Do realizacji |
@@ -34,17 +34,23 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 ## Infrastructure Foundation
 
 ### 01 — Przygotowanie sprzętu (HomeLab)
-- [x] Odebrać Dell 5080 (32 GB), rozbudować Fujitsu do 8 GB i potwierdzić jego uruchomienie; odebrać dodatkowy SSD SATA, D-Link, patchpanel, keystony, patchcordy oraz PDU. Stan wstępny z 2026-12-13; model i pojemność dodatkowego SSD do potwierdzenia.
+- [x] Odebrać Dell 5080 (32 GB), rozbudować Fujitsu do 8 GB i potwierdzić jego uruchomienie; odebrać dodatkowy SSD SATA, D-Link, patchpanel, keystony, patchcordy oraz PDU. Stan wstępny z 2026-12-13; model i pojemność dodatkowego SSD potwierdzono 2026-12-15: Crucial BX500 480 GB.
 - [x] Uzgodnić plan sieci: Starlink → Archer WAN; LAN 1 Archera przez PP01 do SW01; Dell, Fujitsu i dwa PC przez PP02–05 / SW02–05; zachować Wi-Fi Starlinka i odgałęzienie Xiaomi. Zaktualizowano planowane diagramy i mapowanie w README.
 - [ ] Odebrać szafę 10″ 9U, zmontować wyposażenie, zweryfikować długości i kolory przewodów (PC 01 czarny, PC 02 szary — plan), testy wszystkich połączeń i zasilania.
-- [ ] Zakończyć diagnostykę: Dell zgłoszone pozytywne testy obciążenia do 60°C, NVMe SMART 97%; SSD SATA 99% i około 30°C; pełny SMART, RAM, BIOS, LAN i odbiór obu hostów pozostają otwarte.
+- [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
+- [ ] Test automatycznego startu po przywróceniu zasilania Della, wyjaśnienie odczytu Dell SMM temp8 oraz końcowy odbiór sieci fizycznej i Fujitsu.
 - [ ] Zweryfikować Fujitsu S720 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
 
 ### 02 — Management i wirtualizacja (HomeLab)
-- [ ] Debian na Fujitsu, Proxmox VE na Dellu, konfiguracja sieci i dostępu administracyjnego (SSH, Tailscale, firewall, minimalne uprawnienia).
-- [ ] Podstawowy hardening, monitoring dostępności i kopia konfiguracji, dostęp awaryjny.
+- [x] Zainstalować Proxmox VE na Dellu (9.3.1), ustawić statyczny adres zarządzania, zweryfikować dostęp WWW w LAN, DNS, repozytoria No-Subscription, aktualizację kernela i restart bez niesprawnych jednostek systemd (2026-12-15).
+- [x] Zweryfikować mikrokod Intel i aktywować GDS (`gather_data_sampling=force`, wynik `Mitigation: Microcode`).
+- [x] Przygotować `backup-local` (Crucial BX500, ext4, tylko VZDump, is_mountpoint, mount po UUID), ograniczyć `local` do import/ISO/szablonów, sprawdzić test pliku i montowanie po restarcie.
+- [x] Uruchomić SMART dla obu dysków, lm-sensors oraz harmonogram fstrim; ręczny TRIM obu systemów plików potwierdzony.
+- [ ] Zweryfikować `fstrim.timer` po restarcie i objęcie `backup-local` automatycznym TRIM, ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
+- [ ] Debian na Fujitsu, prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
+- [ ] Dokończyć hardening, monitoring dostępności i powiadomienia, kopię konfiguracji oraz dostęp awaryjny. Nie utworzono jeszcze VM/LXC.
 - **Odbiór:** bezpieczny dostęp do obu hostów i Proxmox, zweryfikowany restart, kopia konfiguracji oraz procedura awaryjna; brak publicznych paneli administracyjnych.
 
 ### 03 — Infrastructure as Code (HomeLab)
@@ -79,7 +85,8 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 ## Production & Operations
 
 ### 08 — Backup Foundation (HomeLab)
-- [ ] Dedykowany magazyn kopii, szyfrowane repozytoria Restic, ograniczony mechanizm pobierania kopii z zewnętrznych źródeł przez prywatny dostęp.
+- [x] Lokalny fizyczny magazyn VZDump `backup-local` przygotowany i zweryfikowany po restarcie (2026-12-15, część etapu 02; nie oznacza gotowości Backup Foundation).
+- [ ] Szyfrowane repozytoria Restic, ograniczony mechanizm pobierania kopii z zewnętrznych źródeł przez prywatny dostęp.
 - [ ] Kopie hostów/VM/Jenkins, alerty o niepowodzeniu i wieku kopii, niezależne materiały odzyskiwania (Bitwarden + szyfrowana kopia offline).
 - [ ] Dla pierwszego projektu sprawdzić ograniczony transfer inicjowany z HomeLab przez Tailscale z dodatkowego magazynu VPS, wolny odczyt/zapis i opóźnienia, ponowienie po przerwaniu łączności, kontrolę integralności oraz brak uprawnień VPS do usunięcia kopii HomeLab. Alertować o nieaktualnych kopiach w obu lokalizacjach.
 - [ ] Uzgodnić retencję samego HomeLab; polityki aplikacji pozostają w ich repozytoriach.
@@ -119,3 +126,4 @@ Statusy: Do realizacji / W trakcie / Zablokowany / Zakończony / Odłożony. Prz
 - [ADR — granice HomeLab i aplikacji](docs/adr/2026-12-08-platform-boundaries.md)
 - [ADR — CI/CD i backupy](docs/adr/2026-12-08-ci-cd-backup.md)
 - [ADR — zarządzanie sekretami](docs/adr/2026-12-08-secrets-management.md)
+- [Runbook — instalacja i odbiór Proxmox VE (2026-12-15)](docs/runbooks/2026-12-15-proxmox-foundation.md)
