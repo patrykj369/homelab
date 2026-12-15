@@ -147,7 +147,7 @@ Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po
 | `local-lvm` | NVMe, LVM-thin, 140,9 GiB | Dyski VM i LXC | Aktywny, pusty |
 | `backup-local` | SATA, ext4, ok. 439 GiB systemu plików | Backupy VZDump | Aktywny, mount po restarcie potwierdzony |
 
-Repozytoria Debian i PVE No-Subscription aktywne; Enterprise i Ceph Enterprise wyłączone. Zabezpieczenie GDS aktywowane przez parametr kernela; MMIO/SMT pozostaje decyzją bezpieczeństwa. SMART i odczyt temperatur działają, ręczny TRIM obu SSD potwierdzony. Automatyczny TRIM magazynu backupowego i czujnik Dell SMM wymagają weryfikacji. Nie utworzono jeszcze VM ani LXC.
+Repozytoria Debian i PVE No-Subscription aktywne; Enterprise i Ceph Enterprise wyłączone. Zabezpieczenie GDS aktywowane przez parametr kernela; MMIO/SMT pozostaje decyzją bezpieczeństwa. SMART i odczyt temperatur działają, ręczny TRIM obu SSD potwierdzony. Automatyczny TRIM obu SSD potwierdzono po dodaniu rozszerzenia systemd. Czujnik Dell SMM temp8 pozostaje niezweryfikowaną anomalią; liczniki throttlingu rdzenia 0 i pakietu CPU wynoszą zero. Nie utworzono jeszcze VM ani LXC.
 
 Szczegóły, polecenia i lista otwartych punktów: [Runbook — instalacja i odbiór Proxmox VE](docs/runbooks/2026-12-15-proxmox-foundation.md).
 
@@ -229,7 +229,7 @@ Repozytorium jest publiczne. Nie zapisujemy sekretów, kluczy, tokenów, rzeczyw
 
 ## Otwarte decyzje
 
-- Dokończenie odbioru Fujitsu i fizycznej sieci, test powrotu zasilania Della, weryfikacja automatycznego TRIM magazynu backupowego i czujnika SMM; dokładna alokacja CPU, RAM i dysków oraz test niezależnej kopii.
+- Dokończenie odbioru Fujitsu i fizycznej sieci, test powrotu zasilania Della, weryfikacja anomalii czujnika SMM w diagnostyce sprzętowej; dokładna alokacja CPU, RAM i dysków oraz test niezależnej kopii.
 - Odbiór fizyczny uzgodnionej topologii sieci, tryby routerów, adresacja, szczegółowe ACL/grants i firewall; weryfikacja interfejsu odbioru kopii oraz test transferu i odtwarzania.
 - Onboarding pierwszego projektu referencyjnego i weryfikacja wspólnych szablonów CI/CD.
 - Dobór szczegółowej konfiguracji IaC, monitoringu, wersji narzędzi sekretów oraz procedur bootstrap/rotacji po weryfikacji wymagań.

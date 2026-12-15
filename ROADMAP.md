@@ -48,7 +48,8 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Zweryfikować mikrokod Intel i aktywować GDS (`gather_data_sampling=force`, wynik `Mitigation: Microcode`).
 - [x] Przygotować `backup-local` (Crucial BX500, ext4, tylko VZDump, is_mountpoint, mount po UUID), ograniczyć `local` do import/ISO/szablonów, sprawdzić test pliku i montowanie po restarcie.
 - [x] Uruchomić SMART dla obu dysków, lm-sensors oraz harmonogram fstrim; ręczny TRIM obu systemów plików potwierdzony.
-- [ ] Zweryfikować `fstrim.timer` po restarcie i objęcie `backup-local` automatycznym TRIM, ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
+- [x] Potwierdzić aktywność `fstrim.timer` i smartmontools po restarcie oraz objęcie `backup-local` automatycznym TRIM (drop-in systemd, test usługi zakończony sukcesem 2026-12-15).
+- [ ] Ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
 - [ ] Debian na Fujitsu, prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
 - [ ] Dokończyć hardening, monitoring dostępności i powiadomienia, kopię konfiguracji oraz dostęp awaryjny. Nie utworzono jeszcze VM/LXC.
 - **Odbiór:** bezpieczny dostęp do obu hostów i Proxmox, zweryfikowany restart, kopia konfiguracji oraz procedura awaryjna; brak publicznych paneli administracyjnych.

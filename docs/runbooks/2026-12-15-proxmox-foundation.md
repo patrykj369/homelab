@@ -82,9 +82,8 @@ is_mountpoint zabezpiecza operacje storage Proxmoxa, nie dowolne zewnętrzne skr
 
 - systemctl enable --now fstrim.timer wykonane; harmonogram wskazał następne cotygodniowe wykonanie.
 - Ręczny TRIM poprawny: root 62,2 GiB, backup-local 439 GiB zgłoszone jako trimmed (nie oznacza wzrostu wolnej przestrzeni).
-- Ręczne uruchomienie fstrim.service zakończone sukcesem, log pokazuje EFI i root, nie pokazuje backup-local. Automatyczny TRIM tego magazynu pozostaje niepotwierdzony.
-- Końcowe sprawdzenie po restarcie użyło błędnej nazwy fstrim-timer; status właściwego fstrim.timer wymaga ponownego odczytu. Nie uznawać tego za awarię usługi.
-- lm-sensors zainstalowane; modprobe coretemp; odczyt po restarcie działa. CPU package 29°C, rdzenie 27–29°C, chipset 29°C, wentylator 1838 RPM. Dell SMM temp8 stale 126°C, pwm1 niedostępne; prawdopodobny błędny odczyt, niepotwierdzony. Log kernela nie zawiera widocznych ostrzeżeń o przegrzaniu. Nie zmieniano sterowania wentylatorem; porównać z diagnostyką BIOS/Dell przed ewentualnym wykluczeniem czujnika z alertów.
+- Domyślna usługa pomijała backup-local; /etc/fstab nie zawiera tego mountu, a dry-run z --listed-in /etc/fstab:/proc/self/mountinfo wskazał tylko EFI i root. Dodano drop-in systemd z warunkowym TRIM magazynu (patrz poniżej). Test uruchomienia usługi zakończony sukcesem o 22:44:04 CET: EFI 1013 MiB, root 38 MiB, backup-local 439 GiB. Timer po restarcie potwierdzony active, podobnie smartmontools. Wykonanie przez sam timer pozostaje do obserwacji w kolejnym cyklu.
+- lm-sensors zainstalowane; modprobe coretemp; odczyt po restarcie działa. CPU package 29°C, rdzenie 27–29°C, chipset 29°C, wentylator 1838 RPM. Dell SMM temp8 stale 126°C, pwm1 niedostępne; prawdopodobny błędny odczyt, niepotwierdzony. Log kernela nie zawiera widocznych ostrzeżeń o przegrzaniu. Surowy odczyt hwmon temp8_input wynosi 126000 m°C; brak etykiety identyfikującej czujnik. W badanym logu sterownika nie znaleziono widocznych błędów termicznych. Liczniki i czasy throttlingu rdzenia 0 oraz pakietu CPU wynoszą zero. BIOS 1.37.0 z 2026-08-30. Nie zmieniano sterowania wentylatorem; porównać z diagnostyką BIOS/Dell przed ewentualnym wykluczeniem czujnika z alertów. Brak throttlingu CPU nie wyklucza problemu innego podzespołu.
 - smartmontools enabled/active, DEVICESCAN wykrywa oba SSD, interwał 30 min według logów. Zmiany znormalizowanego atrybutu 194 nie są stopniami C; dla SATA rzeczywista temperatura w RAW_VALUE. Powiadomienia i cykliczne self-testy jeszcze nie skonfigurowane.
 
 ```bash
@@ -98,11 +97,23 @@ smartctl -A /dev/sda | grep Temperature
 journalctl -k -b | grep -Ei 'thermal|throttl|overheat|temperature'
 ```
 
+### Rozszerzenie TRIM (zastosowane i przetestowane)
+
+Plik `/etc/systemd/system/fstrim.service.d/backup-local.conf`:
+
+```ini
+[Service]
+ExecStartPost=/bin/sh -c "if /usr/bin/mountpoint -q /mnt/pve/backup-local; then /sbin/fstrim -v /mnt/pve/backup-local; else echo backup-local-not-mounted; fi"
+```
+
+Po zapisaniu wykonano `systemctl daemon-reload`, `systemctl start fstrim.service` i sprawdzono `journalctl -u fstrim.service -n 15 --no-pager`. Nie zmieniano jednostki dostarczanej przez pakiet. Nie duplikować wpisu w fstab. W kolejnych cyklach sprawdzić logi; kontrola mountpoint nie weryfikuje tożsamości nośnika.
+
 ## 5. Następna sesja — otwarte zadania
 
 - [ ] Bezpiecznie zamknąć hosta (shutdown -h now), dopiero po całkowitym wyłączeniu odłączyć zasilanie. Przywrócić zasilanie i sprawdzić start bez przycisku Power. BIOS AC Recovery musi być Power On (Last Power State po prawidłowym zamknięciu może pozostawić host wyłączony). Nie przeprowadzano testu przez odcięcie zasilania pracującego hosta.
 - [ ] Po starcie sprawdzić uptime, systemctl --failed, pvesm status, findmnt oraz prawidłową nazwę fstrim.timer i smartmontools.
-- [ ] Zapewnić i potwierdzić automatyczny TRIM backup-local; jeśli domyślna usługa go pomija, ustalić jawny harmonogram z kontrolą mountpoint. Wyjaśnić odczyt Dell SMM temp8.
+- [x] Rozszerzyć usługę TRIM o backup-local i potwierdzić działanie przez test uruchomienia usługi (2026-12-15).
+- [ ] Obserwować następne wykonanie przez timer; wyjaśnić odczyt Dell SMM temp8 w diagnostyce sprzętowej (np. F12 → Diagnostics), bez wyłączania czujnika ani sterownika.
 - [ ] Dokończyć hardening: indywidualne konto administracyjne, TOTP/recovery w Bitwarden, SSH z kluczem, firewall, dostęp awaryjny i prywatny dostęp zdalny. Zweryfikować reguły przed ograniczeniem dostępu.
 - [ ] Skonfigurować alerty SMART/backup, kopię konfiguracji hosta i retencję, wykonać test backupu i odtworzenia VM/LXC oraz niezależną kopię. Rozważyć UPS.
 - [ ] Przygotować Debian na Fujitsu, odebrać szafę i sieć, ustalić budżety zasobów. Dopiero potem szablony i izolowane VM/LXC dla CI oraz usług monitoringu zgodnie z roadmapą.
