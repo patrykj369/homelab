@@ -30,6 +30,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 | 10 | Ceremoniale PROD | Ceremoniale | Do realizacji |
 | 11 | Disaster Recovery | Oba | Do realizacji |
 | 12 | Onboarding Aftory | Aftory + HomeLab | Odłożony poza bieżący zakres |
+| 13 | Agentic DevOps / AIOps | HomeLab | Odłożony — po odbiorze 01–11 |
 
 ## Infrastructure Foundation
 
@@ -116,6 +117,18 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 
 ### 12 — Onboarding Aftory (odłożony)
 Aftory pozostaje w developmencie. Po odrębnej decyzji wykorzysta wspólny CI, K3s TEST, monitoring i backup bez przebudowy fundamentów. Nie jest kryterium ukończenia etapów 1–11.
+
+### 13 — Agentic DevOps / AIOps (HomeLab — późniejszy etap)
+
+Uzgodniono 2026-12-16. Rozpoczęcie dopiero po zakończeniu i odbiorze etapów 01–11. Odłożony onboarding Aftory (12) pozostaje niezależną decyzją i nie jest warunkiem rozpoczęcia. Platforma agentowa ma rozszerzać istniejący CI/CD, GitOps i monitoring, a nie zastępować ich ani stanowić zależności runtime produkcji.
+
+- [ ] Nauka i PoC z OpenAI Agents SDK (Python): Orchestrator Agent, CI/CD Agent i Security/Reviewer Agent; agents-as-tools, delegowanie zadań, tracing, guardrails i kontrola wykonania. Dokumentacja: https://openai.github.io/openai-agents-python/.
+- [ ] Po pomiarach dostępnych zasobów zaprojektować izolowane środowisko wykonawcze na Dellu (Proxmox; VM z Docker Compose jako wariant początkowy, ewentualnie K3s TEST później). Ustalić budżet API, zasoby, sposób przechowywania stanu i sekretów; lokalne LLM pozostawić jako opcjonalny eksperyment.
+- [ ] Zintegrować agentów z Jenkins i GitHub przez ograniczone API/funkcje lub MCP. Pierwszy scenariusz: automatyczna analiza nieudanego pipeline'u, raport z dowodami i rekomendacjami, początkowo tylko odczyt.
+- [ ] Rozszerzyć zespół o Kubernetes/SRE i Infrastructure Agent; integrować K3s TEST, Argo CD, Prometheus/Grafana, logi, Trivy i Terraform/Ansible. Scenariusze: diagnostyka incydentów, analiza podatności i propozycje poprawek w PR.
+- [ ] Przygotować Agents as Code (wersjonowane definicje agentów, narzędzi, polityk i testów) oraz centralne zarządzanie: kolejka, historia zadań, tracing, koszty, limity, alerty i zatwierdzenia przez właściciela. Własny panel zarządzania rozważyć po sprawdzeniu PoC.
+- [ ] Wprowadzać autonomię stopniowo: odczyt → rekomendacje → przygotowanie PR → działania w TEST po zatwierdzeniu. Uprawnienia minimalne i osobne tożsamości, egzekwowane poza modelem; brak dostępu do sekretów PROD i bezpośrednich zmian PROD. Chronić przed prompt injection w logach/repozytoriach, redagować dane wrażliwe przed przekazaniem do modelu, ograniczyć czas, iteracje i koszt; zapewnić audyt, możliwość zatrzymania i bezpieczne ponowienie.
+- **Odbiór:** powtarzalny, udokumentowany PoC na fikcyjnych danych i w TEST; agent diagnozuje kontrolowaną awarię CI na podstawie rzeczywistych logów, raportuje źródła i niepewność, a niedozwolona operacja zostaje zablokowana. Sprawdzić ścieżkę zatwierdzania, awarię API/modelu, limity oraz brak wpływu na CI/CD i PROD. Dalsza automatyzacja i alokacja zasobów wymagają odrębnej akceptacji.
 
 ## Aktualizacja postępu
 
