@@ -34,7 +34,7 @@ Schemat pokazuje odpowiedzialności, nie fizyczne połączenia ani gotowe reguł
 | Runtime | Kubernetes (preferowane K3s), Ingress, Service, PVC | Podstawowe środowisko uruchamiania aplikacji i testów |
 | Security | Trivy, Semgrep, Gitleaks, SBOM, Cosign, OWASP ZAP | Kontrola kodu, zależności, obrazów i wydań |
 | Operations | Prometheus, Grafana, Uptime Kuma, opcjonalnie Loki/Alloy | Metryki, dostępność, alerty i logi |
-| Access | Cloudflare Tunnel, Cloudflare Access, Tailscale, SSH, TLS, firewall | Publiczne aplikacje i odseparowany prywatny dostęp administracyjny |
+| Access | Cloudflare Tunnel, Cloudflare Access, Tailscale, MikroTik Back To Home (planowane), SSH, TLS, firewall | Publiczne aplikacje i odseparowany prywatny dostęp administracyjny |
 | Recovery | Restic, pg_dump, niezależny magazyn kopii HomeLab | Szyfrowane kopie, retencja i testy odtwarzania |
 | Development / compatibility | Docker Compose | Lokalne uruchamianie, testy integracyjne i środowiska odbiorców niewykorzystujące Kubernetes |
 
@@ -163,7 +163,9 @@ HomeLab jest współdzieloną platformą, nie repozytorium architektury aplikacj
 ### Dostęp publiczny i administracyjny
 
 - Cloudflare Tunnel jest standardem publikowania aplikacji; opcjonalne tunele TEST w HomeLab są chronione Cloudflare Access. Dedykowane tunele PROD i ich origin należą do konfiguracji wdrożeniowej aplikacji.
-- Tailscale na hostach/VM, niezależnie od K3s; prywatny dostęp do SSH, Proxmox, Jenkins, Grafana, Argo CD TEST i Kubernetes API. Fujitsu może pełnić rolę routera podsieci administracyjnej. Ograniczyć ACL/grants, firewall i trasy do niezbędnych zasobów. VPS nie otrzymuje ogólnego dostępu do domowej LAN; tylko wymagane przepływy monitoringu i backupu.
+- **Tailscale — podstawowy prywatny dostęp i komunikacja infrastrukturalna:** na hostach/VM, niezależnie od K3s; prywatny dostęp do SSH, Proxmox, Jenkins, Grafana, Argo CD TEST i Kubernetes API oraz wymagane przepływy monitoringu i backupu między HomeLab a VPS. SRV01 (host zarządzający z Debianem) może pełnić rolę routera wybranych podsieci administracyjnych. Ograniczyć ACL/grants, firewall i reklamowane trasy do niezbędnych zasobów. VPS nie otrzymuje ogólnego dostępu do domowej LAN.
+- **MikroTik Back To Home — niezależny awaryjny dostęp administracyjny:** po wdrożeniu hAP ax² uruchomić Back To Home na RouterOS v7. Tunel oparty na WireGuard, z możliwością użycia przekaźnika MikroTik przy braku bezpośredniej osiągalności, pozwoli na dostęp do routera i wybranych zasobów LAN również przy CGNAT Starlinka, bez przekierowania portów. Nie wymaga działającego SRV01, SRV02 ani K3s. Dostęp ograniczyć do zaufanych urządzeń i niezbędnych usług administracyjnych; zweryfikować reguły firewalla, IPv4/IPv6 oraz możliwość odwołania dostępu.
+- **Decyzja 2026-12-17:** utrzymujemy oba rozwiązania równolegle. Tailscale jest podstawową ścieżką prywatnej komunikacji i integracji z VPS, a Back To Home jest ścieżką awaryjną niezależną od serwerów. Router Starlink pozostaje aktywny (bez Bypass Mode), z Wi-Fi na piętrze; MikroTik pracuje za nim. Nie publikujemy portów administracyjnych do Internetu. Przetestować oba tunele z sieci komórkowej, Back To Home przy wyłączonych obu serwerach oraz ponowne zestawienie po restarcie routera. Back To Home nie zastępuje dostępu w przypadku awarii routera, zasilania lub łącza Starlink. Unikać nakładających się tras VPN i weryfikować uprawnienia osobno dla obu ścieżek. [Dokumentacja MikroTik Back To Home](https://manual.mikrotik.com/docs/network-management/cloud/back-to-home/).
 - Produkcyjny ruch publiczny nie przechodzi przez HomeLab ani tailnet. Panele administracyjne pozostają prywatne. Dokumentacja: [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/), [Tailscale subnet routers](https://tailscale.com/docs/features/subnet-routers).
 
 ### Zarządzanie sekretami — zaakceptowany plan
