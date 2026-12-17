@@ -51,7 +51,10 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Uruchomić SMART dla obu dysków, lm-sensors oraz harmonogram fstrim; ręczny TRIM obu systemów plików potwierdzony.
 - [x] Potwierdzić aktywność `fstrim.timer` i smartmontools po restarcie oraz objęcie `backup-local` automatycznym TRIM (drop-in systemd, test usługi zakończony sukcesem 2026-12-15).
 - [ ] Ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
-- [ ] Debian na Fujitsu, prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
+- [ ] Debian na SRV01, prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
+- [ ] Skonfigurować Tailscale na SRV01 i wymaganych hostach/VM jako podstawową ścieżkę prywatnego dostępu i komunikacji HomeLab ↔ VPS; zatwierdzić wyłącznie niezbędne trasy i ACL/grants. Integrację z VPS zweryfikować w etapach 08/09.
+- [ ] Po wdrożeniu MikroTik hAP ax² skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
+- [ ] Przetestować oba VPN z sieci komórkowej: dostęp do dozwolonych zasobów, blokadę niedozwolonych usług, brak konfliktów tras oraz odwołanie dostępu. Sprawdzić Back To Home przy wyłączonych SRV01 i SRV02 (dostęp do działającego routera, nie do wyłączonych usług), a także ponowne zestawienie po restarcie MikroTika.
 - [ ] Dokończyć hardening, monitoring dostępności i powiadomienia, kopię konfiguracji oraz dostęp awaryjny. Nie utworzono jeszcze VM/LXC.
 - **Odbiór:** bezpieczny dostęp do obu hostów i Proxmox, zweryfikowany restart, kopia konfiguracji oraz procedura awaryjna; brak publicznych paneli administracyjnych.
 
