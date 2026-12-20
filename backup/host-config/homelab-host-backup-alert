@@ -1,0 +1,4 @@
+#!/bin/bash
+set -euo pipefail
+printf 'Subject: [HomeLab] HOST BACKUP FAILED\n\nThe host configuration backup has failed.\nCheck: journalctl -u homelab-host-backup.service -n 50\n' \
+    | /usr/sbin/sendmail root

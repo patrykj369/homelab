@@ -1,0 +1,66 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+# Public reference: use a neutral label unless configured privately.
+LABEL="${HOMELAB_NODE_LABEL:-compute}"
+[[ "$LABEL" =~ ^[A-Za-z0-9_-]+$ ]] || { echo "Invalid label" >&2; exit 1; }
+MOUNT="/mnt/pve/backup-local"
+DEST="$MOUNT/host-config"
+STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+NAME="${LABEL}-config-${STAMP}.tar.gz"
+
+exec 9>/run/lock/homelab-host-backup.lock
+flock -n 9
+
+if ! mountpoint -q "$MOUNT"; then
+    echo "ERROR: Backup storage is not mounted." >&2
+    exit 1
+fi
+
+install -d -m 0700 "$DEST"
+TMP=$(mktemp -d "$DEST/.tmp.XXXXXXXX")
+trap 'rm -rf -- "$TMP"' EXIT
+
+python3 - "$TMP/config.db" <<'PYTHON'
+import sqlite3
+import sys
+from contextlib import closing
+
+source = "file:/var/lib/pve-cluster/config.db?mode=ro"
+with closing(sqlite3.connect(source, uri=True)) as src:
+    with closing(sqlite3.connect(sys.argv[1])) as dst:
+        src.backup(dst)
+        if dst.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise RuntimeError("SQLite integrity check failed")
+print("SQLite backup integrity: OK")
+PYTHON
+
+dpkg-query -W -f='${binary:Package}\t${Version}\n' > "$TMP/packages.tsv"
+pveversion -v > "$TMP/pveversion.txt"
+
+EXTRA=()
+for path in root/.ssh root/.forward usr/local/sbin; do
+    if [[ -e "/$path" ]]; then
+        EXTRA+=("$path")
+    fi
+done
+
+tar -czf "$TMP/$NAME" --exclude=etc/pve \
+    -C / etc "${EXTRA[@]}" \
+    -C "$TMP" config.db packages.tsv pveversion.txt
+
+tar -tzf "$TMP/$NAME" > /dev/null
+(
+    cd "$TMP"
+    sha256sum "$NAME" > "$NAME.sha256"
+    sha256sum -c "$NAME.sha256"
+)
+mv "$TMP/$NAME" "$TMP/$NAME.sha256" "$DEST/"
+echo "Backup completed successfully: $DEST/$NAME"
+
+# Only prune archives matching this label and their checksums.
+find "$DEST" -maxdepth 1 -type f \
+    \( -name "${LABEL}-config-*.tar.gz" \
+    -o -name "${LABEL}-config-*.tar.gz.sha256" \) \
+    -mtime +29 -print -delete
