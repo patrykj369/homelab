@@ -1,0 +1,7 @@
+[Unit]
+Description=HomeLab host backup failure notification
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/homelab-host-backup-alert
