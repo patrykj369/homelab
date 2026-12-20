@@ -41,7 +41,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
 - [x] Test automatycznego startu compute po kontrolowanym shutdown i przywróceniu zasilania (2026-12-17).
 - [ ] Wyjaśnić odczyt Dell SMM temp8; końcowy odbiór sieci fizycznej.
-- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; dysk do diagnostyki), montaż i aktualizacja diagramów. MikroTik hAP ax S zakupiony; migracja routera i Archer jako AP po weryfikacji.
+- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; dysk do diagnostyki), montaż i aktualizacja diagramów. MikroTik hAP ax² wybrany; migracja routera i Archer jako AP po weryfikacji.
 - [ ] Dokończyć odbiór Dell OptiPlex 3040 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
@@ -55,7 +55,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [ ] Ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
 - [ ] Debian na hoście zarządzającym (Dell 3040), prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
 - [ ] Skonfigurować Tailscale na SRV01 i wymaganych hostach/VM jako podstawową ścieżkę prywatnego dostępu i komunikacji HomeLab ↔ VPS; zatwierdzić wyłącznie niezbędne trasy i ACL/grants. Integrację z VPS zweryfikować w etapach 08/09.
-- [ ] Po wdrożeniu MikroTik hAP ax S skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
+- [ ] Po wdrożeniu MikroTik hAP ax² skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
 - [ ] Przetestować oba VPN z sieci komórkowej: dostęp do dozwolonych zasobów, blokadę niedozwolonych usług, brak konfliktów tras oraz odwołanie dostępu. Sprawdzić Back To Home przy wyłączonych SRV01 i SRV02 (dostęp do działającego routera, nie do wyłączonych usług), a także ponowne zestawienie po restarcie MikroTika.
 - [x] Indywidualne konto administratora GUI, TOTP/recovery obu kont, SSH ED25519 z dedykowanej stacji (hasła SSH wyłączone) — 17–20 grudnia.
 - [x] Firewall hosta: polityka DROP/ACCEPT, ograniczenie TCP 22 do stacji administracyjnej, GUI do LAN; testy pozytywne, symulacje i przegląd reguł IPv4/IPv6.
