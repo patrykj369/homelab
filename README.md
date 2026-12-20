@@ -1,6 +1,6 @@
 # HomeLab — Software Delivery & Infrastructure Automation
 
-> Status (2026-12-15): Proxmox VE na Dellu zainstalowany, zaktualizowany i zweryfikowany po restarcie; lokalny magazyn kopii oraz podstawowa diagnostyka działają. Przygotowanie Fujitsu, montaż szafy i hardening pozostają w toku. Diagramy przedstawiają uzgodniony plan, nie pełny stan wdrożony.
+> Status (2026-12-20): podstawowy hardening, firewall, 2FA obu kont GUI, powiadomienia SMTP i lokalny automatyczny backup konfiguracji hypervisora wdrożone i częściowo odebrane. Zarządzający Dell 3040 zastępuje Fujitsu; migracja na zakupiony MikroTik hAP ax S oraz odbiór sieci pozostają otwarte. [Runbook hardeningu](docs/runbooks/2026-12-20-proxmox-hardening.md).
 
 ## Cel
 
@@ -40,9 +40,9 @@ Schemat pokazuje odpowiedzialności, nie fizyczne połączenia ani gotowe reguł
 
 Wybory narzędzi są propozycją architektoniczną, a nie potwierdzoną implementacją. Terraform i Ansible mają rozdzielone zakresy: tworzenie zasobów i konfiguracja systemów. Jenkins Controller nie wykonuje buildów (zero executorów). Agent nie otrzymuje nieograniczonego dostępu do hosta ani sekretów produkcyjnych.
 
-## Architektura fizyczna — szafa RACK
+## Architektura fizyczna — szafa RACK (wariant historyczny)
 
-Planowany układ szafy RACK 10″ 9U z dwoma hostami fizycznymi, wyposażeniem sieciowym i zasilaniem. Widoki przedstawiają planowane połączenia, nie stan wdrożony.
+Wariant z 14 grudnia, przed zmianą hosta zarządzającego i zakupem MikroTika. Poniższe SVG, tabela położeń i portów są historycznym planem, nie aktualną docelową topologią ani potwierdzonym montażem. Nowy układ do uzgodnienia po odbiorze sprzętu.
 
 | Widok od przodu | Widok od tyłu |
 |---|---|
@@ -61,7 +61,7 @@ Planowany układ szafy RACK 10″ 9U z dwoma hostami fizycznymi, wyposażeniem s
 
 Aktualizacja układu 2026-12-14: patchpanel i PDU współdzielą 9U, ale znajdują się na przeciwnych stronach szafy. Złącza patchpanelu na widoku tylnym pokazano jako rzut pomocniczy za PDU, nie jako dodatkowy poziom. Zaślepka 4U jest opcjonalna (preferowana perforowana); na razie przestrzeń pozostaje otwarta. Dopasowanie półek, anten i wtyczek oraz długości kabli należy zweryfikować podczas montażu.
 
-### Topologia sieci i mapowanie portów
+### Topologia sieci i mapowanie portów (wariant historyczny)
 
 ![HomeLab — topologia sieci](docs/architecture/homelab-network-topology.svg)
 
@@ -85,12 +85,13 @@ WAN: istniejący przewód Starlink → Archer, czerwone oznaczenie na schemacie 
 
 Tryby pracy routerów Archer i Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; dwa PC można awaryjnie przepiąć do wolnych portów LAN Archera.
 
-### Stan sprzętu — 2026-12-15
+### Stan sprzętu — 2026-12-15 (uzupełniony 2026-12-20)
 
 - Dell: i5-10500T, 2 × 16 GB SK Hynix DDR4 w Dual Channel, Samsung PM991a NVMe 256 GB (SMART 97%, 29°C, 1504 h, brak błędów integralności); zgłoszone pozytywne testy obciążeniowe do 60°C. Oryginalna kieszeń SATA 2,5″ jest obecna; dwie dodatkowe przeznaczone do zwrotu.
 - Dodatkowy SSD Crucial BX500 480 GB (CT480BX500SSD1): SMART PASSED, 99% szacowanej żywotności, pełny test zakończony bez błędów; 36°C w końcowym odczycie. Skonfigurowano ext4 i dedykowany magazyn `backup-local`. Kopia na drugim dysku nie chroni przed utratą całego hosta.
-- Dell: BIOS zaktualizowany i skonfigurowany; Proxmox VE 9.3.1, kernel 7.0.14-34-pve po aktualizacji, VT-x aktywne, 12 wątków, 31 GiB RAM widoczne w systemie. Łączność LAN, DNS, repozytoria APT, restart i automatyczny mount magazynu zweryfikowane. Test powrotu zasilania pozostaje otwarty.
-- Fujitsu: rozbudowa do 8 GB RAM zakończona, potwierdzono poprawne uruchomienie; pełna diagnostyka nadal otwarta.
+- Dell: BIOS zaktualizowany i skonfigurowany; Proxmox VE 9.3.1, kernel 7.0.14-34-pve po aktualizacji, VT-x aktywne, 12 wątków, 31 GiB RAM widoczne w systemie. Łączność LAN, DNS, repozytoria APT, restart i automatyczny mount magazynu zweryfikowane. Test automatycznego startu po kontrolowanym zamknięciu i przywróceniu zasilania potwierdzono 2026-12-17.
+- Management: Dell OptiPlex 3040 Micro (i5-6500T) zastępuje Fujitsu S720; 12 GB RAM po przełożeniu jednej kości 8 GB, docelowo 16 GB po dostawie drugiej kości. Diagnostyka dysku, docelowy RAM, instalacja Debian i odbiór pozostają otwarte.
+- MikroTik hAP ax S zakupiony; docelowo router za aktywnym Starlinkiem, Archer AX17 jako AP. Migracja LAN, VLAN, VPN i odświeżenie diagramów po odbiorze; nie uznajemy planu za wdrożony.
 - Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U dostarczona 2026-12-14; montaż w toku, końcowy odbiór pozostaje otwarty.
 
 Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, miejsce na anteny, głębokość Fujitsu z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. W razie ograniczenia zasięgu Wi-Fi lub braku miejsca na anteny router należy umieścić na górze szafy albo obok niej. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.
@@ -134,22 +135,24 @@ Dokumentacja: [K3s](https://docs.k3s.io/), [Kubernetes](https://kubernetes.io/do
 
 | Zasób | Platforma i rola | Planowane usługi |
 |---|---|---|
-| Fujitsu S720 (8 GB RAM, 128 GB SSD po rozbudowie RAM) | Debian, Docker; management poza K3s | Jenkins Controller (0 executorów), Ansible, Tailscale, opcjonalny router podsieci administracyjnej, Uptime Kuma, obsługa kopii i alertów |
+| Dell OptiPlex 3040 Micro (i5-6500T, docelowo 16 GB RAM; dysk do odbioru) | Debian (plan), Docker; management poza K3s | Jenkins Controller (0 executorów), Ansible, Tailscale, opcjonalny router podsieci administracyjnej, Uptime Kuma, obsługa kopii i alertów |
 | Dell OptiPlex 5080 Micro (i5-10500T, 32 GB RAM, 256 GB NVMe) | Proxmox VE 9.3.1 (zainstalowany); compute | Izolowane VM dla Jenkins Agent / BuildKit / Trivy oraz K3s DEV/TEST, lokalne Argo CD, testowe bazy, Prometheus/Grafana; opcjonalny GitHub Runner tylko dla uzasadnionych zadań |
 
-Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po diagnostyce sprzętu oraz pomiarach. Ciężkie buildy nie działają na Fujitsu. Dysk SATA Crucial BX500 480 GB został skonfigurowany jako `backup-local` (ext4, około 435 GiB dostępne po optymalizacji). Montowanie po restarcie i test utworzenia pliku potwierdzono; harmonogram kopii, test odtworzenia i niezależna kopia pozostają do realizacji.
+Dokładne budżety vCPU, RAM, dysków, VM, namespace i limity podów ustalimy po diagnostyce sprzętu oraz pomiarach. Ciężkie buildy nie działają na hoście zarządzającym. Dysk SATA Crucial BX500 480 GB został skonfigurowany jako `backup-local` (ext4, około 435 GiB dostępne po optymalizacji). Montowanie po restarcie potwierdzono. Automatyczny lokalny backup konfiguracji hosta wdrożono; harmonogram VM/CT, test odtworzenia i niezależna kopia pozostają do realizacji.
 
-### Stan hypervisora — 2026-12-15
+### Stan hypervisora — 2026-12-20
 
 | Storage | Nośnik | Przeznaczenie | Stan |
 |---|---|---|---|
 | `local` | NVMe, ext4, ok. 67,6 GiB systemu plików | ISO, szablony LXC, import; system współdzieli root | Aktywny, backup wyłączony |
 | `local-lvm` | NVMe, LVM-thin, 140,9 GiB | Dyski VM i LXC | Aktywny, pusty |
-| `backup-local` | SATA, ext4, ok. 439 GiB systemu plików | Backupy VZDump | Aktywny, mount po restarcie potwierdzony |
+| `backup-local` | SATA, ext4, ok. 439 GiB systemu plików | Backupy VZDump i osobny katalog kopii konfiguracji hosta | Aktywny, mount po restarcie potwierdzony |
 
 Repozytoria Debian i PVE No-Subscription aktywne; Enterprise i Ceph Enterprise wyłączone. Zabezpieczenie GDS aktywowane przez parametr kernela; MMIO/SMT pozostaje decyzją bezpieczeństwa. SMART i odczyt temperatur działają, ręczny TRIM obu SSD potwierdzony. Automatyczny TRIM obu SSD potwierdzono po dodaniu rozszerzenia systemd. Czujnik Dell SMM temp8 pozostaje niezweryfikowaną anomalią; liczniki throttlingu rdzenia 0 i pakietu CPU wynoszą zero. Nie utworzono jeszcze VM ani LXC.
 
-Szczegóły, polecenia i lista otwartych punktów: [Runbook — instalacja i odbiór Proxmox VE](docs/runbooks/2026-12-15-proxmox-foundation.md).
+**Hardening (17–20 grudnia):** indywidualny administrator i konto awaryjne GUI z TOTP/recovery, SSH kluczem ED25519 ograniczony do stacji administracyjnej (hasło SSH wyłączone), firewall hosta aktywny; pozytywne testy dostępu, symulacje blokad i kontrola aktywnych reguł IPv4/IPv6. SMTP Gmail/STARTTLS i przekazywanie system-mail potwierdzone. Lokalna kopia konfiguracji (SQLite backup API, SHA-256, codzienny timer 03:00, retencja 30 dni) wykonana ręcznie i przez systemd; test alertu e-mail OK. Pierwszy cykl timera, fizyczny test blokady, test odtwarzania i szyfrowana kopia poza hostem pozostają otwarte. Brak deklaracji pełnego DR.
+
+Szczegóły: [Runbook instalacji](docs/runbooks/2026-12-15-proxmox-foundation.md), [Runbook hardeningu i backupu](docs/runbooks/2026-12-20-proxmox-hardening.md), [kod backupu hosta](backup/host-config/README.md).
 
 HomeLab jest współdzieloną platformą, nie repozytorium architektury aplikacji. Dedykowane serwery PROD, runtime, topologie aplikacji, ich limity, SLO i polityki danych należą do repozytoriów aplikacji. HomeLab udostępnia CI, TEST, prywatny dostęp administracyjny, monitoring i niezależny magazyn kopii poprzez uzgodnione interfejsy. Produkcja nie zależy od dostępności domu. Szczegóły: [ADR — granice odpowiedzialności](docs/adr/2026-12-08-platform-boundaries.md).
 
@@ -164,7 +167,7 @@ HomeLab jest współdzieloną platformą, nie repozytorium architektury aplikacj
 
 - Cloudflare Tunnel jest standardem publikowania aplikacji; opcjonalne tunele TEST w HomeLab są chronione Cloudflare Access. Dedykowane tunele PROD i ich origin należą do konfiguracji wdrożeniowej aplikacji.
 - **Tailscale — podstawowy prywatny dostęp i komunikacja infrastrukturalna:** na hostach/VM, niezależnie od K3s; prywatny dostęp do SSH, Proxmox, Jenkins, Grafana, Argo CD TEST i Kubernetes API oraz wymagane przepływy monitoringu i backupu między HomeLab a VPS. SRV01 (host zarządzający z Debianem) może pełnić rolę routera wybranych podsieci administracyjnych. Ograniczyć ACL/grants, firewall i reklamowane trasy do niezbędnych zasobów. VPS nie otrzymuje ogólnego dostępu do domowej LAN.
-- **MikroTik Back To Home — niezależny awaryjny dostęp administracyjny:** po wdrożeniu hAP ax² uruchomić Back To Home na RouterOS v7. Tunel oparty na WireGuard, z możliwością użycia przekaźnika MikroTik przy braku bezpośredniej osiągalności, pozwoli na dostęp do routera i wybranych zasobów LAN również przy CGNAT Starlinka, bez przekierowania portów. Nie wymaga działającego SRV01, SRV02 ani K3s. Dostęp ograniczyć do zaufanych urządzeń i niezbędnych usług administracyjnych; zweryfikować reguły firewalla, IPv4/IPv6 oraz możliwość odwołania dostępu.
+- **MikroTik Back To Home — niezależny awaryjny dostęp administracyjny:** po wdrożeniu hAP ax S uruchomić Back To Home na RouterOS v7. Tunel oparty na WireGuard, z możliwością użycia przekaźnika MikroTik przy braku bezpośredniej osiągalności, pozwoli na dostęp do routera i wybranych zasobów LAN również przy CGNAT Starlinka, bez przekierowania portów. Nie wymaga działającego SRV01, SRV02 ani K3s. Dostęp ograniczyć do zaufanych urządzeń i niezbędnych usług administracyjnych; zweryfikować reguły firewalla, IPv4/IPv6 oraz możliwość odwołania dostępu.
 - **Decyzja 2026-12-17:** utrzymujemy oba rozwiązania równolegle. Tailscale jest podstawową ścieżką prywatnej komunikacji i integracji z VPS, a Back To Home jest ścieżką awaryjną niezależną od serwerów. Router Starlink pozostaje aktywny (bez Bypass Mode), z Wi-Fi na piętrze; MikroTik pracuje za nim. Nie publikujemy portów administracyjnych do Internetu. Przetestować oba tunele z sieci komórkowej, Back To Home przy wyłączonych obu serwerach oraz ponowne zestawienie po restarcie routera. Back To Home nie zastępuje dostępu w przypadku awarii routera, zasilania lub łącza Starlink. Unikać nakładających się tras VPN i weryfikować uprawnienia osobno dla obu ścieżek. [Dokumentacja MikroTik Back To Home](https://manual.mikrotik.com/docs/network-management/cloud/back-to-home/).
 - Produkcyjny ruch publiczny nie przechodzi przez HomeLab ani tailnet. Panele administracyjne pozostają prywatne. Dokumentacja: [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/), [Tailscale subnet routers](https://tailscale.com/docs/features/subnet-routers).
 
@@ -231,7 +234,7 @@ Repozytorium jest publiczne. Nie zapisujemy sekretów, kluczy, tokenów, rzeczyw
 
 ## Otwarte decyzje
 
-- Dokończenie odbioru Fujitsu i fizycznej sieci, test powrotu zasilania Della, weryfikacja anomalii czujnika SMM w diagnostyce sprzętowej; dokładna alokacja CPU, RAM i dysków oraz test niezależnej kopii.
+- Dokończenie odbioru Dell 3040 i fizycznej sieci; weryfikacja anomalii SMM, ocena MMIO/SMT, test lokalnej konsoli oraz niezależnego klienta, pierwszy planowy backup, test odtworzenia i niezależna zaszyfrowana kopia. Dokładna alokacja CPU, RAM i dysków po odbiorze.
 - Odbiór fizyczny uzgodnionej topologii sieci, tryby routerów, adresacja, szczegółowe ACL/grants i firewall; weryfikacja interfejsu odbioru kopii oraz test transferu i odtwarzania.
 - Onboarding pierwszego projektu referencyjnego i weryfikacja wspólnych szablonów CI/CD.
 - Dobór szczegółowej konfiguracji IaC, monitoringu, wersji narzędzi sekretów oraz procedur bootstrap/rotacji po weryfikacji wymagań.
