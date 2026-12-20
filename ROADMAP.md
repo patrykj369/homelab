@@ -41,7 +41,8 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
 - [x] Test automatycznego startu compute po kontrolowanym shutdown i przywróceniu zasilania (2026-12-17).
 - [ ] Wyjaśnić odczyt Dell SMM temp8; końcowy odbiór sieci fizycznej.
-- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; dysk do diagnostyki), montaż i aktualizacja diagramów. MikroTik hAP ax² wybrany; migracja routera i Archer jako AP po weryfikacji.
+- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; dysk do diagnostyki), montaż. MikroTik hAP ax² wybrany; migracja routera i Archer jako AP po weryfikacji.
+- [x] Odświeżyć docelowe diagramy SVG (przód i tył 9U, topologia) oraz README: MikroTik hAP ax², Dell 5080, Dell 3040; Archer jako planowany AP poza szafą. Mapowanie fizyczne nadal do odbioru.
 - [ ] Dokończyć odbiór Dell OptiPlex 3040 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
