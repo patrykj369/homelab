@@ -12,7 +12,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - Bez terminów i sztywnych budżetów zasobów przed pomiarami. Nie instalować całego stacku naraz.
 - HomeLab jest współdzieloną platformą, a repozytorium aplikacji jest źródłem prawdy o jej architekturze, CI specyficznym dla aplikacji, konfiguracji TEST/PROD i dedykowanym VPS. Nie zarządzać tym samym zasobem w dwóch repozytoriach.
 - Publiczne repozytorium HomeLab nie zawiera sekretów, stanów Terraform, rzeczywistej adresacji ani prywatnych danych.
-- Status na 2026-12-15: etapy 01 i 02 w trakcie (częściowy odbiór sprzętu i uruchomiony hypervisor). Żaden pełny etap nie został jeszcze zamknięty. Zakup lub wybór sprzętu nie zastępuje odbioru.
+- Status na 2026-12-20: etapy 01 i 02 w trakcie (hypervisor z podstawowym hardeningiem, powiadomieniami i lokalnym backupem konfiguracji; Dell 3040 i migracja sieci przed odbiorem). Żaden pełny etap nie został jeszcze zamknięty. Zakup lub wybór sprzętu nie zastępuje odbioru.
 
 ## Plan realizacji
 
@@ -36,11 +36,13 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 
 ### 01 — Przygotowanie sprzętu (HomeLab)
 - [x] Odebrać Dell 5080 (32 GB), rozbudować Fujitsu do 8 GB i potwierdzić jego uruchomienie; odebrać dodatkowy SSD SATA, D-Link, patchpanel, keystony, patchcordy oraz PDU. Stan wstępny z 2026-12-13; model i pojemność dodatkowego SSD potwierdzono 2026-12-15: Crucial BX500 480 GB.
-- [x] Uzgodnić plan sieci: Starlink → Archer WAN; LAN 1 Archera przez PP01 do SW01; Dell, Fujitsu i dwa PC przez PP02–05 / SW02–05; zachować Wi-Fi Starlinka i odgałęzienie Xiaomi. Zaktualizowano planowane diagramy i mapowanie w README.
+- [x] Uzgodnić pierwotny (historyczny) plan sieci: Starlink → Archer WAN; LAN 1 Archera przez PP01 do SW01; Dell, Fujitsu i dwa PC przez PP02–05 / SW02–05; zachować Wi-Fi Starlinka i odgałęzienie Xiaomi. Zaktualizowano planowane diagramy i mapowanie w README.
 - [ ] Odebrać szafę 10″ 9U, zmontować wyposażenie, zweryfikować długości i kolory przewodów (PC 01 czarny, PC 02 szary — plan), testy wszystkich połączeń i zasilania.
 - [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
-- [ ] Test automatycznego startu po przywróceniu zasilania Della, wyjaśnienie odczytu Dell SMM temp8 oraz końcowy odbiór sieci fizycznej i Fujitsu.
-- [ ] Zweryfikować Fujitsu S720 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
+- [x] Test automatycznego startu compute po kontrolowanym shutdown i przywróceniu zasilania (2026-12-17).
+- [ ] Wyjaśnić odczyt Dell SMM temp8; końcowy odbiór sieci fizycznej.
+- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; dysk do diagnostyki), montaż i aktualizacja diagramów. MikroTik hAP ax S zakupiony; migracja routera i Archer jako AP po weryfikacji.
+- [ ] Dokończyć odbiór Dell OptiPlex 3040 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
 
@@ -51,11 +53,15 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Uruchomić SMART dla obu dysków, lm-sensors oraz harmonogram fstrim; ręczny TRIM obu systemów plików potwierdzony.
 - [x] Potwierdzić aktywność `fstrim.timer` i smartmontools po restarcie oraz objęcie `backup-local` automatycznym TRIM (drop-in systemd, test usługi zakończony sukcesem 2026-12-15).
 - [ ] Ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
-- [ ] Debian na SRV01, prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
+- [ ] Debian na hoście zarządzającym (Dell 3040), prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
 - [ ] Skonfigurować Tailscale na SRV01 i wymaganych hostach/VM jako podstawową ścieżkę prywatnego dostępu i komunikacji HomeLab ↔ VPS; zatwierdzić wyłącznie niezbędne trasy i ACL/grants. Integrację z VPS zweryfikować w etapach 08/09.
-- [ ] Po wdrożeniu MikroTik hAP ax² skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
+- [ ] Po wdrożeniu MikroTik hAP ax S skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
 - [ ] Przetestować oba VPN z sieci komórkowej: dostęp do dozwolonych zasobów, blokadę niedozwolonych usług, brak konfliktów tras oraz odwołanie dostępu. Sprawdzić Back To Home przy wyłączonych SRV01 i SRV02 (dostęp do działającego routera, nie do wyłączonych usług), a także ponowne zestawienie po restarcie MikroTika.
-- [ ] Dokończyć hardening, monitoring dostępności i powiadomienia, kopię konfiguracji oraz dostęp awaryjny. Nie utworzono jeszcze VM/LXC.
+- [x] Indywidualne konto administratora GUI, TOTP/recovery obu kont, SSH ED25519 z dedykowanej stacji (hasła SSH wyłączone) — 17–20 grudnia.
+- [x] Firewall hosta: polityka DROP/ACCEPT, ograniczenie TCP 22 do stacji administracyjnej, GUI do LAN; testy pozytywne, symulacje i przegląd reguł IPv4/IPv6.
+- [x] SMTP Gmail i matcher, test system-mail oraz usługi alertowej backupu. Konfiguracja SMART obu dysków potwierdzona.
+- [x] Lokalny backup konfiguracji hosta: SQLite backup API i SHA-256, timer 03:00, retencja 30 dni; test uruchomienia ręcznego i przez systemd OK (2026-12-20).
+- [ ] Test fizycznej konsoli i blokady z niezależnego urządzenia, pierwszy cykl timera, kontrolowany OnFailure/retencja i odtworzenie; niezależny monitoring i zaszyfrowana kopia pozostają otwarte. Nie utworzono jeszcze VM/LXC.
 - **Odbiór:** bezpieczny dostęp do obu hostów i Proxmox, zweryfikowany restart, kopia konfiguracji oraz procedura awaryjna; brak publicznych paneli administracyjnych.
 
 ### 03 — Infrastructure as Code (HomeLab)
@@ -66,7 +72,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 ## Continuous Integration
 
 ### 04 — Jenkins Foundation (HomeLab)
-- [ ] Jenkins Controller na Fujitsu (zero executorów), izolowany Agent na Dellu, JCasC, credentials o minimalnym zakresie, BuildKit i Trivy.
+- [ ] Jenkins Controller na Dell 3040 (zero executorów), izolowany Agent na Dellu, JCasC, credentials o minimalnym zakresie, BuildKit i Trivy.
 - [ ] Wspólne narzędzia CI, konfiguracja projektu/wyzwalania i bezpieczna obsługa niezaufanych zmian.
 - **Odbiór:** przykładowy pipeline wykonuje się na agencie, publikuje testowy artefakt z kontrolą dostępu, logi nie ujawniają poświadczeń; Jenkins nie ma kubeconfig PROD.
 
@@ -92,9 +98,10 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 ### 08 — Backup Foundation (HomeLab)
 - [x] Lokalny fizyczny magazyn VZDump `backup-local` przygotowany i zweryfikowany po restarcie (2026-12-15, część etapu 02; nie oznacza gotowości Backup Foundation).
 - [ ] Szyfrowane repozytoria Restic, ograniczony mechanizm pobierania kopii z zewnętrznych źródeł przez prywatny dostęp.
-- [ ] Kopie hostów/VM/Jenkins, alerty o niepowodzeniu i wieku kopii, niezależne materiały odzyskiwania (Bitwarden + szyfrowana kopia offline).
+- [x] Lokalna kopia konfiguracji compute z retencją 30 dni, zaplanowany timer i alert (test ręczny) — część etapu 02; nie oznacza gotowości Backup Foundation.
+- [ ] Kopie VM/Jenkins i obu hostów, alerty o wieku i niepowodzeniu, test odtworzenia, szyfrowanie i niezależne materiały odzyskiwania (Bitwarden + szyfrowana kopia offline).
 - [ ] Dla pierwszego projektu sprawdzić ograniczony transfer inicjowany z HomeLab przez Tailscale z dodatkowego magazynu VPS, wolny odczyt/zapis i opóźnienia, ponowienie po przerwaniu łączności, kontrolę integralności oraz brak uprawnień VPS do usunięcia kopii HomeLab. Alertować o nieaktualnych kopiach w obu lokalizacjach.
-- [ ] Uzgodnić retencję samego HomeLab; polityki aplikacji pozostają w ich repozytoriach.
+- [ ] Uzgodnić retencję docelowych szyfrowanych kopii HomeLab (lokalna konfiguracja compute: 30 dni); polityki aplikacji pozostają w ich repozytoriach.
 - **Odbiór:** test transferu i odtworzenia z niezależnego repozytorium, wykrycie przerwanego transferu, ponowienie po odzyskaniu łączności; źródłowy VPS nie ma prawa usuwać kopii domowych.
 
 ### 09 — Przygotowanie VPS (Ceremoniale)
@@ -144,3 +151,5 @@ Statusy: Do realizacji / W trakcie / Zablokowany / Zakończony / Odłożony. Prz
 - [ADR — CI/CD i backupy](docs/adr/2026-12-08-ci-cd-backup.md)
 - [ADR — zarządzanie sekretami](docs/adr/2026-12-08-secrets-management.md)
 - [Runbook — instalacja i odbiór Proxmox VE (2026-12-15)](docs/runbooks/2026-12-15-proxmox-foundation.md)
+
+- [Runbook — hardening, powiadomienia i backup konfiguracji (2026-12-20)](docs/runbooks/2026-12-20-proxmox-hardening.md)
