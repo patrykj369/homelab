@@ -70,6 +70,6 @@ Kod referencyjny (zanonimizowany wariant wdrożonego skryptu, z neutralną etyki
 - [ ] Szyfrowana i niezależna kopia poza hostem (Restic zgodnie z ADR); lokalne archiwa nie są zaszyfrowane, zawierają sekrety, SHA-256 to kontrola integralności, nie podpis. Nie umieszczać w Git ani wysyłać mailem.
 - [ ] Silniejsze sprawdzenie tożsamości zamontowanego nośnika (UUID prywatnie), nie tylko mountpoint.
 - [ ] Test lokalnej konsoli i blokady z fizycznego klienta, ocena MMIO/SMT, anomalia SMM, cykliczne SMART/TRIM.
-- [ ] Management: Dell OptiPlex 3040 zamiast Fujitsu; odbiór dysku, docelowego RAM i instalacja Debian. Router MikroTik hAP ax S zakupiony, migracja LAN/VLAN, Tailscale i Back To Home przed docelowym wdrożeniem usług.
+- [ ] Management: Dell OptiPlex 3040 zamiast Fujitsu; odbiór dysku, docelowego RAM i instalacja Debian. Router MikroTik hAP ax² wybrany, migracja LAN/VLAN, Tailscale i Back To Home przed docelowym wdrożeniem usług.
 
 Dokumentacja producenta: [Proxmox VE guide](https://pve.proxmox.com/pve-docs/), [SQLite backup API](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup).
