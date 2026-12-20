@@ -40,9 +40,9 @@ Schemat pokazuje odpowiedzialności, nie fizyczne połączenia ani gotowe reguł
 
 Wybory narzędzi są propozycją architektoniczną, a nie potwierdzoną implementacją. Terraform i Ansible mają rozdzielone zakresy: tworzenie zasobów i konfiguracja systemów. Jenkins Controller nie wykonuje buildów (zero executorów). Agent nie otrzymuje nieograniczonego dostępu do hosta ani sekretów produkcyjnych.
 
-## Architektura fizyczna — szafa RACK (wariant historyczny)
+## Architektura fizyczna — szafa RACK (plan docelowy)
 
-Wariant z 14 grudnia, przed zmianą hosta zarządzającego i zakupem MikroTika. Poniższe SVG, tabela położeń i portów są historycznym planem, nie aktualną docelową topologią ani potwierdzonym montażem. Nowy układ do uzgodnienia po odbiorze sprzętu.
+Plan zaktualizowany 2026-12-20 po zmianie routera i hosta zarządzającego. Schematy oraz mapowanie portów przedstawiają docelowy układ, nie potwierdzony montaż.
 
 | Widok od przodu | Widok od tyłu |
 |---|---|
@@ -53,37 +53,37 @@ Wariant z 14 grudnia, przed zmianą hosta zarządzającego i zakupem MikroTika. 
 | 9U | Patch panel T-Line 10″ 1U, 12 miejsc: 8 keystone Alantec RJ45–RJ45 Cat 6 UTP, 4 zaślepki | Organizacja okablowania |
 | 9U (tył) | Listwa zasilająca 4 × 230 V, gniazda skierowane do tyłu / na zewnątrz | Zasilanie czterech urządzeń |
 | 8U | D-Link DGS-1100-08V2, 8 × 1 GbE | Łączność sieciowa |
-| 7–6U | Wolna przestrzeń nad routerem | Anteny Wi-Fi |
-| 5U | TP-Link Archer AX17 | LAN / WAN / Wi-Fi |
+| 7–6U | Wolna przestrzeń nad routerem | Wentylacja i rezerwa |
+| 5U | MikroTik hAP ax² | Główny router LAN / WAN / Wi-Fi |
 | 4U | Wolna przestrzeń | Wentylacja i serwis |
 | 3U | Dell OptiPlex 5080 Micro, 32 GB RAM, 256 GB NVMe | Compute |
-| 2–1U | Fujitsu Futro S720, 8 GB RAM, umieszczony na dnie | Infrastructure / Management |
+| 2–1U | Dell OptiPlex 3040 Micro, docelowo 16 GB RAM, na dolnej półce | Infrastructure / Management |
 
-Aktualizacja układu 2026-12-14: patchpanel i PDU współdzielą 9U, ale znajdują się na przeciwnych stronach szafy. Złącza patchpanelu na widoku tylnym pokazano jako rzut pomocniczy za PDU, nie jako dodatkowy poziom. Zaślepka 4U jest opcjonalna (preferowana perforowana); na razie przestrzeń pozostaje otwarta. Dopasowanie półek, anten i wtyczek oraz długości kabli należy zweryfikować podczas montażu.
+Aktualizacja układu 2026-12-14: patchpanel i PDU współdzielą 9U, ale znajdują się na przeciwnych stronach szafy. Złącza patchpanelu na widoku tylnym pokazano jako rzut pomocniczy za PDU, nie jako dodatkowy poziom. Zaślepka 4U jest opcjonalna (preferowana perforowana); na razie przestrzeń pozostaje otwarta. Dopasowanie półek i wtyczek oraz długości kabli należy zweryfikować podczas montażu.
 
-### Topologia sieci i mapowanie portów (wariant historyczny)
+### Topologia sieci i mapowanie portów (plan docelowy)
 
 ![HomeLab — topologia sieci](docs/architecture/homelab-network-topology.svg)
 
 [Otwórz diagram SVG w pełnym rozmiarze](docs/architecture/homelab-network-topology.svg)
 
-Router Starlink na pierwszym piętrze pozostaje aktywny (Wi-Fi dla tego piętra); antena jest połączona z nim przewodem zasilająco-transmisyjnym. Oddzielny przewód Ethernet prowadzi do routera Xiaomi zapewniającego dodatkowy zasięg Wi-Fi. Drugi przewód Ethernet z routera Starlink trafia bezpośrednio do WAN Archera AX17 w szafie na parterze. Nie włączamy Bypass Mode. Archer zachowuje Wi-Fi na parterze, a jego LAN 1 łączymy przez PP01 z SW01 D-Linka. LAN 2 i 3 pozostają wolne.
+Router Starlink na pierwszym piętrze pozostaje aktywny (Wi-Fi dla tego piętra); antena jest połączona z nim przewodem zasilająco-transmisyjnym. Oddzielny przewód Ethernet prowadzi do routera Xiaomi zapewniającego dodatkowy zasięg Wi-Fi. Drugi przewód Ethernet z routera Starlink trafia bezpośrednio do WAN (ether1) MikroTika hAP ax² w szafie. Nie włączamy Bypass Mode. Planowany port LAN ether2 łączymy przez PP01 z SW01 D-Linka. Archer AX17 pozostaje dodatkowym AP poza szafą; zakładamy podłączenie do wolnego portu LAN MikroTika, którego wybór i lokalizacja AP wymagają potwierdzenia przy migracji.
 
 D-Link jest centralnym switchem wszystkich pięciu połączeń przewodowych. Każde połączenie LAN przechodzi przez odpowiadający mu pasywny keystone RJ45–RJ45. Porty 01–05 switcha i patchpanelu są przeznaczone do użycia, 06–08 są wolne, a miejsca 09–12 patchpanelu zaślepione. WAN nie przechodzi przez switch ani patchpanel.
 
 | Switch | Patchpanel | Urządzenie / port | Kolor | Przód | Tył |
 |---|---|---|---|---|---|
-| SW01 | PP01 | Archer LAN 1 | Zielony | 0,25 m | 1 m |
+| SW01 | PP01 | MikroTik LAN (ether2, plan) | Zielony | 0,25 m | 1 m |
 | SW02 | PP02 | Dell 5080 LAN | Niebieski | 0,25 m | 1 m |
-| SW03 | PP03 | Fujitsu S720 LAN | Pomarańczowy | 0,25 m | 1 m |
+| SW03 | PP03 | Dell 3040 LAN | Pomarańczowy | 0,25 m | 1 m |
 | SW04 | PP04 | PC 01 | Czarny (plan) | 0,25 m (plan) | Istniejący przewód, długość do pomiaru |
 | SW05 | PP05 | PC 02 | Szary (plan) | 0,25 m (plan) | Istniejący przewód, długość do pomiaru |
 | SW06–08 | PP06–08 | Rezerwa | — | — | — |
 | — | PP09–12 | Zaślepki | — | — | — |
 
-WAN: istniejący przewód Starlink → Archer, czerwone oznaczenie na schemacie (długość i rzeczywisty kolor do weryfikacji). Łącznie pięć krótkich patchcordów z przodu, pięć przewodów od tyłu (w tym dwa istniejące do PC) i jeden przewód WAN. Kolory dla PC oraz długości krótkich patchcordów są planowane do potwierdzenia przy montażu; nie zakładamy dodatkowych zakupów bez sprawdzenia zapasu.
+WAN: istniejący przewód Starlink → MikroTik, czerwone oznaczenie na schemacie (długość i rzeczywisty kolor do weryfikacji). Łącznie pięć krótkich patchcordów z przodu, pięć przewodów od tyłu (w tym dwa istniejące do PC) i jeden przewód WAN. Połączenie AP to dodatkowy przewód poza tym zestawem, do uzgodnienia. Kolory dla PC oraz długości krótkich patchcordów są planowane do potwierdzenia przy montażu; nie zakładamy dodatkowych zakupów bez sprawdzenia zapasu.
 
-Tryby pracy routerów Archer i Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; dwa PC można awaryjnie przepiąć do wolnych portów LAN Archera.
+Tryb AP Archera, tryb Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; urządzenia można awaryjnie przepiąć do dostępnych portów LAN MikroTika, o ile pozwoli na to konfiguracja sieci.
 
 ### Stan sprzętu — 2026-12-15 (uzupełniony 2026-12-20)
 
@@ -91,10 +91,10 @@ Tryby pracy routerów Archer i Xiaomi, adresacja, DHCP i reguły dostępu pozost
 - Dodatkowy SSD Crucial BX500 480 GB (CT480BX500SSD1): SMART PASSED, 99% szacowanej żywotności, pełny test zakończony bez błędów; 36°C w końcowym odczycie. Skonfigurowano ext4 i dedykowany magazyn `backup-local`. Kopia na drugim dysku nie chroni przed utratą całego hosta.
 - Dell: BIOS zaktualizowany i skonfigurowany; Proxmox VE 9.3.1, kernel 7.0.14-34-pve po aktualizacji, VT-x aktywne, 12 wątków, 31 GiB RAM widoczne w systemie. Łączność LAN, DNS, repozytoria APT, restart i automatyczny mount magazynu zweryfikowane. Test automatycznego startu po kontrolowanym zamknięciu i przywróceniu zasilania potwierdzono 2026-12-17.
 - Management: Dell OptiPlex 3040 Micro (i5-6500T) zastępuje Fujitsu S720; 12 GB RAM po przełożeniu jednej kości 8 GB, docelowo 16 GB po dostawie drugiej kości. Diagnostyka dysku, docelowy RAM, instalacja Debian i odbiór pozostają otwarte.
-- MikroTik hAP ax² wybrany; docelowo router za aktywnym Starlinkiem, Archer AX17 jako AP. Migracja LAN, VLAN, VPN i odświeżenie diagramów po odbiorze; nie uznajemy planu za wdrożony.
+- MikroTik hAP ax² wybrany; docelowo router za aktywnym Starlinkiem, Archer AX17 jako AP. Diagramy odświeżone; migracja LAN, VLAN, VPN oraz fizyczny odbiór pozostają otwarte.
 - Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U dostarczona 2026-12-14; montaż w toku, końcowy odbiór pozostaje otwarty.
 
-Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, miejsce na anteny, głębokość Fujitsu z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. W razie ograniczenia zasięgu Wi-Fi lub braku miejsca na anteny router należy umieścić na górze szafy albo obok niej. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.
+Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, głębokość obu komputerów Dell z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. Zasięg Wi-Fi i miejsce dla dodatkowego AP należy potwierdzić po montażu. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.
 
 ## Model dostarczania oprogramowania
 
