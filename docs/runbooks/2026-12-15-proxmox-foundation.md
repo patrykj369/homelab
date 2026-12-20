@@ -2,6 +2,8 @@
 
 > Stan faktyczny na koniec sesji 2026-12-15. Odbiór częściowy; konfiguracja ręczna, jeszcze nie zautomatyzowana w IaC. Źródło: wyniki poleceń i zrzuty z sesji instalacyjnej właściciela. Nie publikujemy surowych logów, numerów seryjnych, UUID, rzeczywistej adresacji ani nazw hostów. Polecenia odnoszą się do stanu tej instalacji; przed operacjami dyskowymi zawsze ponownie ustalić tożsamość urządzenia.
 
+> **Kontynuacja (2026-12-20):** część otwartych zadań została wykonana, a plan hosta management został zmieniony. Poniższy zapis pozostaje historyczny; aktualny stan, testy i ograniczenia są w [runbooku hardeningu](2026-12-20-proxmox-hardening.md).
+
 ## 1. Instalacja i aktualizacja
 
 - Dell OptiPlex 5080 Micro, Intel Core i5-10500T (6C/12T, VT-x), 32 GB RAM (31 GiB widoczne, 29 GiB dostępne po restarcie), 8 GiB swap.
