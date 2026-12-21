@@ -8,7 +8,7 @@ Jenkins CI wyłącznie w HomeLab: Controller (Fujitsu, zero executorów), izolow
 HomeLab utrzymuje kopie własnej konfiguracji, VM i Jenkins oraz niezależny magazyn kopii aplikacji. Standard: szyfrowane repozytoria Restic, pg_dump dla PostgreSQL, ograniczony transfer inicjowany z HomeLab, brak praw źródłowego VPS do usuwania niezależnej kopii. Monitorować błędy i wiek kopii, ponawiać transfer, zapewnić izolowane środowisko odtwarzania. Każda aplikacja definiuje zakres danych, częstotliwość, retencję, RPO/RTO i wymagania prawne we własnym repozytorium. Dotychczas przyjęta polityka Ceremoniale została przeniesiona do docs/DEPLOYMENT.md w repozytorium aplikacji. Polityka kopii infrastruktury HomeLab wymaga osobnego ustalenia.
 
 ## Konsekwencje
-Brak zależności wykonawczej PROD od domowego Jenkins, VPN ani magazynu sekretów. Niezależne instancje Argo CD wymagają własnego budżetu zasobów. Brak HA na pojedynczym węźle. Szczegóły: [README](../../README.md). Model zarządzania sekretami został zatwierdzony w [ADR — Secrets Management](2026-12-08-secrets-management.md); implementacja i odbiór pozostają otwarte.
+Brak zależności wykonawczej PROD od domowego Jenkins, VPN ani magazynu sekretów. Niezależne instancje Argo CD wymagają własnego budżetu zasobów. Brak HA na pojedynczym węźle. Szczegóły: [CI/CD i Kubernetes](../architecture/delivery.md) oraz [bezpieczeństwo i DR](../architecture/security-recovery.md). Model zarządzania sekretami został zatwierdzony w [ADR — Secrets Management](2026-12-08-secrets-management.md); implementacja i odbiór pozostają otwarte.
 
 ## Uzupełnienie 2026-12-10 — kontrakt backupu z zewnętrznego VPS
 

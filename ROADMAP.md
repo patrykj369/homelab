@@ -12,7 +12,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - Bez terminów i sztywnych budżetów zasobów przed pomiarami. Nie instalować całego stacku naraz.
 - HomeLab jest współdzieloną platformą, a repozytorium aplikacji jest źródłem prawdy o jej architekturze, CI specyficznym dla aplikacji, konfiguracji TEST/PROD i dedykowanym VPS. Nie zarządzać tym samym zasobem w dwóch repozytoriach.
 - Publiczne repozytorium HomeLab nie zawiera sekretów, stanów Terraform, rzeczywistej adresacji ani prywatnych danych.
-- Status na 2026-12-20: etapy 01 i 02 w trakcie (hypervisor z podstawowym hardeningiem, powiadomieniami i lokalnym backupem konfiguracji; Dell 3040 i migracja sieci przed odbiorem). Żaden pełny etap nie został jeszcze zamknięty. Zakup lub wybór sprzętu nie zastępuje odbioru.
+- Status na 2026-12-21: etapy 01 i 02 w trakcie (hypervisor z podstawowym hardeningiem, powiadomieniami i lokalnym backupem konfiguracji; Debian na Dell 3040 zainstalowany, statyczna sieć i SSH zweryfikowane; docelowy RAM, hardening management i migracja sieci przed odbiorem). Żaden pełny etap nie został jeszcze zamknięty. Zakup lub wybór sprzętu nie zastępuje odbioru.
 
 ## Plan realizacji
 
@@ -36,13 +36,15 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 
 ### 01 — Przygotowanie sprzętu (HomeLab)
 - [x] Odebrać Dell 5080 (32 GB), rozbudować Fujitsu do 8 GB i potwierdzić jego uruchomienie; odebrać dodatkowy SSD SATA, D-Link, patchpanel, keystony, patchcordy oraz PDU. Stan wstępny z 2026-12-13; model i pojemność dodatkowego SSD potwierdzono 2026-12-15: Crucial BX500 480 GB.
-- [x] Uzgodnić pierwotny (historyczny) plan sieci: Starlink → Archer WAN; LAN 1 Archera przez PP01 do SW01; Dell, Fujitsu i dwa PC przez PP02–05 / SW02–05; zachować Wi-Fi Starlinka i odgałęzienie Xiaomi. Zaktualizowano planowane diagramy i mapowanie w README.
+- [x] Uzgodnić pierwotny (historyczny) plan sieci: Starlink → Archer WAN; LAN 1 Archera przez PP01 do SW01; Dell, Fujitsu i dwa PC przez PP02–05 / SW02–05; zachować Wi-Fi Starlinka i odgałęzienie Xiaomi. Zaktualizowano planowane diagramy i mapowanie w [dokumentacji sieci](docs/architecture/network.md).
 - [ ] Odebrać szafę 10″ 9U, zmontować wyposażenie, zweryfikować długości i kolory przewodów (PC 01 czarny, PC 02 szary — plan), testy wszystkich połączeń i zasilania.
 - [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
 - [x] Test automatycznego startu compute po kontrolowanym shutdown i przywróceniu zasilania (2026-12-17).
 - [ ] Wyjaśnić odczyt Dell SMM temp8; końcowy odbiór sieci fizycznej.
-- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; dysk do diagnostyki), montaż. MikroTik hAP ax² wybrany; migracja routera i Archer jako AP po weryfikacji.
-- [x] Odświeżyć docelowe diagramy SVG (przód i tył 9U, topologia) oraz README: MikroTik hAP ax², Dell 5080, Dell 3040; Archer jako planowany AP poza szafą. Mapowanie fizyczne nadal do odbioru.
+- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; wstępna diagnostyka wykonana), montaż. MikroTik hAP ax² wybrany; migracja routera i Archer jako AP po weryfikacji.
+- [x] Odświeżyć docelowe diagramy SVG (przód i tył 9U, topologia) oraz dokumentację: MikroTik hAP ax², Dell 5080, Dell 3040; Archer jako planowany AP poza szafą. Mapowanie fizyczne nadal do odbioru.
+- [x] Dell 3040: BIOS 1.20.1, start z 12 GB RAM, wstępna diagnostyka CPU (OCCT 10 min), RAM (MemTest64 ok. 12 min bez błędów) i SSD (SMART 89% szacowanej kondycji). [Wyniki i ograniczenia](docs/runbooks/2026-12-21-debian-foundation.md).
+- [ ] Dell 3040: montaż docelowych 16 GB, pełniejszy test RAM i test startu po przywróceniu zasilania.
 - [ ] Dokończyć odbiór Dell OptiPlex 3040 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
@@ -54,7 +56,8 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Uruchomić SMART dla obu dysków, lm-sensors oraz harmonogram fstrim; ręczny TRIM obu systemów plików potwierdzony.
 - [x] Potwierdzić aktywność `fstrim.timer` i smartmontools po restarcie oraz objęcie `backup-local` automatycznym TRIM (drop-in systemd, test usługi zakończony sukcesem 2026-12-15).
 - [ ] Ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
-- [ ] Debian na hoście zarządzającym (Dell 3040), prywatny dostęp administracyjny (SSH, Tailscale, firewall, minimalne uprawnienia), indywidualne konto i 2FA.
+- [x] Debian 13 na Dell 3040, UEFI, LVM/ext4, indywidualne konto sudo, SSH, statyczna adresacja, DNS i APT zweryfikowane (2026-12-21). [Runbook](docs/runbooks/2026-12-21-debian-foundation.md).
+- [ ] Potwierdzić trwałość DNS i SSH po końcowym restarcie management; mikrokod, aktualizacje bezpieczeństwa, SMART/TRIM, klucz SSH, hardening, firewall, minimalne uprawnienia oraz monitoring i backup management. Zweryfikować model 2FA.
 - [ ] Skonfigurować Tailscale na SRV01 i wymaganych hostach/VM jako podstawową ścieżkę prywatnego dostępu i komunikacji HomeLab ↔ VPS; zatwierdzić wyłącznie niezbędne trasy i ACL/grants. Integrację z VPS zweryfikować w etapach 08/09.
 - [ ] Po wdrożeniu MikroTik hAP ax² skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
 - [ ] Przetestować oba VPN z sieci komórkowej: dostęp do dozwolonych zasobów, blokadę niedozwolonych usług, brak konfliktów tras oraz odwołanie dostępu. Sprawdzić Back To Home przy wyłączonych SRV01 i SRV02 (dostęp do działającego routera, nie do wyłączonych usług), a także ponowne zestawienie po restarcie MikroTika.
@@ -147,10 +150,13 @@ Statusy: Do realizacji / W trakcie / Zablokowany / Zakończony / Odłożony. Prz
 
 ## Dokumentacja powiązana
 
-- [README — architektura platformy](README.md)
+- [README — przegląd projektu](README.md)
+- [Dokumentacja techniczna](docs/README.md)
+- [Architektura platformy](docs/architecture/platform.md)
 - [ADR — granice HomeLab i aplikacji](docs/adr/2026-12-08-platform-boundaries.md)
 - [ADR — CI/CD i backupy](docs/adr/2026-12-08-ci-cd-backup.md)
 - [ADR — zarządzanie sekretami](docs/adr/2026-12-08-secrets-management.md)
 - [Runbook — instalacja i odbiór Proxmox VE (2026-12-15)](docs/runbooks/2026-12-15-proxmox-foundation.md)
 
 - [Runbook — hardening, powiadomienia i backup konfiguracji (2026-12-20)](docs/runbooks/2026-12-20-proxmox-hardening.md)
+- [Runbook — Debian management foundation (2026-12-21)](docs/runbooks/2026-12-21-debian-foundation.md)
