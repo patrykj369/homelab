@@ -21,7 +21,7 @@ Początkowo konfiguracja 8 + 4 GB nie uruchamiała się; po aktualizacji BIOS i 
 ## Instalacja systemu
 
 - Czysta instalacja Debian GNU/Linux 13 (Trixie), amd64, z pendrive'a; kernel po instalacji: 6.12.122+deb13-amd64.
-- BIOS skonfigurowany pod pracę serwerową; start instalatora i systemu w UEFI potwierdzony przez partycję EFI. Szczegółowy odbiór ustawień (w tym Secure Boot i zachowanie po powrocie zasilania) pozostaje do weryfikacji.
+- BIOS skonfigurowany pod pracę serwerową; start instalatora i systemu w UEFI potwierdzony przez partycję EFI. Automatyczny start po zaniku i przywróceniu zasilania potwierdzono 2026-12-21. Szczegółowy odbiór pozostałych ustawień, w tym Secure Boot, pozostaje do weryfikacji.
 - Instalacja bez środowiska graficznego; SSH server i standardowe narzędzia systemowe. Indywidualne konto administracyjne z sudo; hasło root pozostawiono nieustawione.
 - Samodzielny host management poza K3s; root na ext4/LVM, bez szyfrowania dysku (możliwy start bez ręcznego odblokowania, kosztem braku ochrony danych at rest). Sekrety usług nie powinny trafić na host przed ustaleniem polityki dostępu i kopii.
 
@@ -42,8 +42,8 @@ Zużycie RAM po pierwszym uruchomieniu ok. 384 MiB. Start po restarcie według o
 2. Ustalono, że konfiguracją sieci zarządza ifupdown; NetworkManager i systemd-networkd nie były aktywne. Utworzono lokalną kopię plików konfiguracji sieci i DNS.
 3. Zmieniono interfejs Ethernet z DHCP na statyczny w `/etc/network/interfaces`, z zachowaniem bramy. Po restarcie potwierdzono SSH na nowym adresie; identyczny klucz hosta został rozpoznany przez klienta.
 4. Ping do bramy i publicznego adresu IP: po 4 pakiety, 0% utraty. DNS początkowo nie działał, ponieważ po wyłączeniu DHCP plik `/etc/resolv.conf` nie zawierał serwera nazw.
-5. Ustawiono DNS routera w `/etc/resolv.conf`. Rozwiązywanie nazw, ping do repozytorium Debiana i APT potwierdzone. Trwałość DNS po końcowym restarcie wymaga potwierdzenia.
-6. `apt update` oraz `apt full-upgrade`: sukces, brak pakietów do aktualizacji. Zlecono kolejny restart; końcowe ponowne logowanie SSH pozostaje do potwierdzenia.
+5. Ustawiono DNS routera w `/etc/resolv.conf`. Rozwiązywanie nazw, ping do repozytorium Debiana i APT potwierdzone. Trwałość DNS i statycznej adresacji potwierdzono po zaniku i przywróceniu zasilania; `getent hosts deb.debian.org` zwraca wynik.
+6. `apt update` oraz `apt full-upgrade`: sukces, brak pakietów do aktualizacji. Po końcowym teście zasilania system uruchomił się automatycznie; ponowne logowanie SSH nie zostało osobno potwierdzone w raporcie operatora.
 
 Szablon statycznej konfiguracji (placeholdery należy zastąpić prywatnymi wartościami poza Git):
 ```ini
@@ -82,11 +82,12 @@ Wyniki zawierające dane prywatne pozostają lokalne. W publicznej dokumentacji 
 
 ## Otwarty odbiór i następne kroki
 
-- [ ] Potwierdzić ponowne SSH, DNS i brak uszkodzonych jednostek systemd po końcowym restarcie.
-- [ ] Dokładniejszy test pamięci po montażu docelowych 16 GB, diagnostyka sprzętu w Linux, SMART i test przywrócenia zasilania po bezpiecznym shutdown.
+- [x] Automatyczny start po zaniku i powrocie zasilania; statyczna adresacja i DNS zachowane (2026-12-21).
+- [ ] Potwierdzić ponowne SSH i brak uszkodzonych jednostek systemd po końcowym teście zasilania.
+- [ ] Dokładniejszy test pamięci po montażu docelowych 16 GB, diagnostyka sprzętu w Linux i SMART. Drugi moduł 8 GB jest oczekiwany.
 - [ ] Mikrokod CPU, podstawowe narzędzia, SMART/TRIM i aktualizacje bezpieczeństwa.
 - [ ] SSH ED25519: test logowania kluczem przed wyłączeniem haseł, weryfikacja uprawnień sudo, zakaz bezpośredniego logowania root; firewall po potwierdzeniu dostępu lokalnego. SSH obecnie działa z hasłem — hardening nie jest zakończony.
-- [ ] Migracja MikroTika hAP ax², docelowy DNS, segmentacja i prywatne ścieżki dostępu (Tailscale oraz Back To Home).
+- [ ] Migracja MikroTika hAP ax² (router dostarczony 2026-12-21), docelowy DNS, segmentacja i prywatne ścieżki dostępu (Tailscale oraz Back To Home).
 - [ ] Monitoring, powiadomienia i backup konfiguracji management, test odtworzenia oraz niezależna kopia.
 - [ ] Dopiero po odbiorze fundamentu przejść do IaC i Jenkins Foundation zgodnie z roadmapą.
 
