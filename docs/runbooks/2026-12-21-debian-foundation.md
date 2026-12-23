@@ -2,7 +2,7 @@
 
 [← Dokumentacja](../README.md) · [Roadmap](../../ROADMAP.md)
 
-**Status:** instalacja i podstawowa łączność zakończone; pełny odbiór sprzętu, hardening i automatyzacja w toku. Opis zawiera wyłącznie zanonimizowane parametry oraz wyniki testów, nie eksport rzeczywistej konfiguracji.
+**Status historyczny (21 grudnia):** instalacja i podstawowa łączność zakończone; pełny odbiór sprzętu, hardening i automatyzacja w toku. Opis zawiera wyłącznie zanonimizowane parametry oraz wyniki testów, nie eksport rzeczywistej konfiguracji.
 
 ## Przygotowanie sprzętu (20–21 grudnia)
 
@@ -80,7 +80,9 @@ sudo vgs
 
 Wyniki zawierające dane prywatne pozostają lokalne. W publicznej dokumentacji zapisujemy wyłącznie wynik testu.
 
-## Otwarty odbiór i następne kroki
+## Otwarty odbiór i następne kroki (stan 21 grudnia)
+
+Aktualny stan po kolejnych sesjach: [runbook 22–23 grudnia](2026-12-23-debian-hardening-backup.md). Poniższe punkty zachowano jako historyczny zapis planu.
 
 - [x] Automatyczny start po zaniku i powrocie zasilania; statyczna adresacja i DNS zachowane (2026-12-21).
 - [ ] Potwierdzić ponowne SSH i brak uszkodzonych jednostek systemd po końcowym teście zasilania.

@@ -15,6 +15,8 @@
 - [2026-12-15 — Proxmox foundation](runbooks/2026-12-15-proxmox-foundation.md)
 - [2026-12-20 — Proxmox hardening i backup](runbooks/2026-12-20-proxmox-hardening.md)
 - [2026-12-21 — Debian foundation](runbooks/2026-12-21-debian-foundation.md)
+- [2026-12-22–23 — Debian hardening, monitoring i backup](runbooks/2026-12-23-debian-hardening-backup.md)
+- [Restic — backup management](../backup/management-config/README.md)
 - [Kod i jednostki systemd backupu hosta](../backup/host-config/README.md)
 
 ## Architecture Decision Records
@@ -53,7 +55,7 @@ Repozytorium jest publiczne. Nie zapisujemy sekretów, kluczy, tokenów, rzeczyw
 
 ## Otwarte decyzje
 
-- Dokończenie odbioru Dell 3040 (Debian zainstalowany, hardening i test docelowego RAM otwarte) oraz fizycznej sieci; weryfikacja anomalii SMM, ocena MMIO/SMT, test lokalnej konsoli oraz niezależnego klienta, pierwszy planowy backup, test odtworzenia i niezależna zaszyfrowana kopia. Dokładna alokacja CPU, RAM i dysków po odbiorze.
+- Odbiór obu hostów i fizycznej sieci: podstawowa konfiguracja Dell 3040 i test 12 GiB z 16 GB RAM zakończone; do weryfikacji pełny test offline, Secure Boot, model 2FA, niezależny klient IPv4/IPv6, pierwszy planowy backup, rzeczywiste usuwanie starych snapshotów i niezależna zaszyfrowana kopia. Dla compute pozostają m.in. anomalia SMM, ocena MMIO/SMT, odtworzenie i test lokalnej konsoli. Dokładna alokacja CPU, RAM i dysków po odbiorze.
 - Odbiór fizyczny uzgodnionej topologii sieci, tryby routerów, adresacja, szczegółowe ACL/grants i firewall; weryfikacja interfejsu odbioru kopii oraz test transferu i odtwarzania.
 - Onboarding pierwszego projektu referencyjnego i weryfikacja wspólnych szablonów CI/CD.
 - Dobór szczegółowej konfiguracji IaC, monitoringu, wersji narzędzi sekretów oraz procedur bootstrap/rotacji po weryfikacji wymagań.

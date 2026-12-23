@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily HomeLab management configuration backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+AccuracySec=1min
+Unit=homelab-management-backup.service
+
+[Install]
+WantedBy=timers.target

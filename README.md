@@ -14,23 +14,24 @@ Diagram pokazuje **architekturę docelową**, nie listę już działających us�
 
 | Rola | Sprzęt | System i stan |
 |---|---|---|
-| Management | Dell OptiPlex 3040 Micro · i5-6500T · 12 GB RAM (docelowo 16 GB) · SSD 128 GB | Debian 13 — zainstalowany, sieć statyczna i SSH zweryfikowane; hardening w toku |
+| Management | Dell OptiPlex 3040 Micro · i5-6500T · 16 GB RAM · SSD 128 GB | Debian 13 — podstawowy hardening, monitoring, szyfrowany backup konfiguracji |
 | Compute | Dell OptiPlex 5080 Micro · i5-10500T · 32 GB RAM · NVMe 256 GB + SATA SSD 480 GB | Proxmox VE 9.3.1 — podstawowy hardening, monitoring dysków i lokalny backup konfiguracji |
 | Network | MikroTik hAP ax² · D-Link DGS-1100-08V2 · RACK 10″ 9U | Router dostarczony; migracja i odbiór sieci pozostają otwarte |
 
-Łącznie: **10 rdzeni, 16 wątków, 44 GB RAM** (docelowo 48 GB). [Sprzęt i wizualizacje szafy RACK](docs/architecture/hardware.md) · [Topologia sieci](docs/architecture/network.md).
+Łącznie: **10 rdzeni, 16 wątków, 48 GB RAM**. [Sprzęt i wizualizacje szafy RACK](docs/architecture/hardware.md) · [Topologia sieci](docs/architecture/network.md).
 
-## Postęp — 2026-12-21
+## Postęp — 2026-12-23
 
 | Obszar | Status |
 |---|---|
 | Fundament compute | Proxmox zainstalowany, dostęp administracyjny i podstawowe zabezpieczenia zweryfikowane |
-| Fundament management | Debian zainstalowany; statyczna sieć, DNS, APT, SSH i automatyczny start po powrocie zasilania sprawdzone |
+| Fundament management | 16 GB RAM, SSH ED25519, nftables, SMART/TRIM, aktualizacje bezpieczeństwa i alerty; podstawowy odbiór lokalny pozytywny |
+| Backup konfiguracji management | Restic, szyfrowanie, retencja, timer i test odtworzenia wybranych plików; niezależna kopia do wykonania |
 | Backup konfiguracji compute | Lokalna kopia, kontrola integralności i alert e-mail przetestowane; odtworzenie i niezależna kopia do wykonania |
 | Sieć i dostęp zdalny | Migracja routera, segmentacja i VPN przed odbiorem |
 | Infrastructure as Code, CI/CD, K3s, GitOps | Zaplanowane — wdrożenia po odbiorze fundamentów |
 
-**Ostatnia aktualizacja:** diagnostyka i instalacja Debian na hoście management, konfiguracja statycznej sieci, przywrócenie DNS, pomyślny test automatycznego startu po zaniku zasilania i dostawa MikroTika. [Runbook z 21 grudnia](docs/runbooks/2026-12-21-debian-foundation.md). Nie deklarujemy zakończenia całego etapu infrastruktury ani gotowości produkcyjnej.
+**Ostatnia aktualizacja:** rozbudowa RAM, hardening i automatyzacja utrzymania hosta management; zweryfikowano integralność kopii, odtworzenie konfiguracji i kontrolowany alert systemd. W audycie wykryto nową aktualizację bezpieczeństwa oczekującą na instalację. [Runbook 22–23 grudnia](docs/runbooks/2026-12-23-debian-hardening-backup.md). Odbiór sieci, niezależne kopie i dalsze testy pozostają otwarte; brak deklaracji gotowości produkcyjnej.
 
 ## Docelowy stack
 
@@ -55,6 +56,7 @@ Pierwszy scenariusz referencyjny: CI i środowisko TEST dla Ceremoniale oraz nie
 | [CI/CD i Kubernetes](docs/architecture/delivery.md) | Pipeline, GitOps, środowiska i promocja wydań |
 | [Security i Disaster Recovery](docs/architecture/security-recovery.md) | Sekrety, backup, retencja, odtwarzanie |
 | [Runbooki i ADR](docs/README.md) | Procedury, wyniki testów i uzasadnienia decyzji |
+| [Backup management (Restic)](backup/management-config/README.md) | Szablony skryptów, timer, retencja i odtwarzanie |
 | [Kod backupu hosta](backup/host-config/README.md) | Skrypt, jednostki systemd, instrukcja i ograniczenia |
 | [Roadmap](ROADMAP.md) | Status etapów, checklisty i kryteria odbioru |
 

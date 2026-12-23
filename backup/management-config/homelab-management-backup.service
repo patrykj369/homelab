@@ -1,0 +1,14 @@
+[Unit]
+Description=HomeLab management encrypted configuration backup
+OnFailure=homelab-alert@homelab-management-backup.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+ExecStart=/usr/local/sbin/homelab-management-backup
+TimeoutStartSec=15min
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
