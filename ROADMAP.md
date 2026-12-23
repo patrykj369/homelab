@@ -12,7 +12,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - Bez terminów i sztywnych budżetów zasobów przed pomiarami. Nie instalować całego stacku naraz.
 - HomeLab jest współdzieloną platformą, a repozytorium aplikacji jest źródłem prawdy o jej architekturze, CI specyficznym dla aplikacji, konfiguracji TEST/PROD i dedykowanym VPS. Nie zarządzać tym samym zasobem w dwóch repozytoriach.
 - Publiczne repozytorium HomeLab nie zawiera sekretów, stanów Terraform, rzeczywistej adresacji ani prywatnych danych.
-- Status na 2026-12-21: etapy 01 i 02 w trakcie (hypervisor z podstawowym hardeningiem, powiadomieniami i lokalnym backupem konfiguracji; Debian na Dell 3040 zainstalowany, statyczna sieć, SSH, trwałość DNS i automatyczny start po powrocie zasilania zweryfikowane; MikroTik dostarczony; docelowy RAM, hardening management i migracja sieci przed odbiorem). Żaden pełny etap nie został jeszcze zamknięty. Zakup lub wybór sprzętu nie zastępuje odbioru.
+- Status na 2026-12-23: etapy 01 i 02 w trakcie. Management: 16 GB RAM, podstawowa diagnostyka, hardening SSH i firewall, aktualizacje bezpieczeństwa, monitoring, SMTP i lokalny szyfrowany backup Restic z testem odtwarzania oraz alertem. Compute: podstawowy hardening i lokalny backup. MikroTik dostarczony, migracja i odbiór fizyczny przed nami. Żaden pełny etap nie został zamknięty.
 
 ## Plan realizacji
 
@@ -41,12 +41,13 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
 - [x] Test automatycznego startu compute po kontrolowanym shutdown i przywróceniu zasilania (2026-12-17).
 - [ ] Wyjaśnić odczyt Dell SMM temp8; końcowy odbiór sieci fizycznej.
-- [ ] Odbiór Dell OptiPlex 3040 zamiast Fujitsu (docelowo 16 GB RAM; wstępna diagnostyka wykonana), montaż. Migracja routera i Archer jako AP po weryfikacji.
+- [ ] Montaż Dell OptiPlex 3040 zamiast Fujitsu w szafie i odbiór fizyczny; migracja routera i Archer jako AP po weryfikacji.
 - [x] MikroTik hAP ax² dostarczony (2026-12-21); konfiguracja i migracja pozostają otwarte.
 - [x] Odświeżyć docelowe diagramy SVG (przód i tył 9U, topologia) oraz dokumentację: MikroTik hAP ax², Dell 5080, Dell 3040; Archer jako planowany AP poza szafą. Mapowanie fizyczne nadal do odbioru.
 - [x] Dell 3040: BIOS 1.20.1, start z 12 GB RAM, wstępna diagnostyka CPU (OCCT 10 min), RAM (MemTest64 ok. 12 min bez błędów) i SSD (SMART 89% szacowanej kondycji). [Wyniki i ograniczenia](docs/runbooks/2026-12-21-debian-foundation.md).
 - [x] Dell 3040: automatyczne uruchomienie po zaniku i przywróceniu zasilania potwierdzone (2026-12-21).
-- [ ] Dell 3040: montaż docelowych 16 GB (dostawa drugiego modułu oczekiwana), pełniejszy test RAM.
+- [x] Dell 3040: montaż 2 × 8 GB SK Hynix DDR3L 1600 MT/s, test memtester 12 GiB / 2 przebiegi bez błędów, kod 0, zimny start i SSH potwierdzone (2026-12-23).
+- [ ] Pełny test RAM offline (test systemowy nie obejmował obszarów zajętych przez Linux); Secure Boot i końcowy odbiór fizyczny.
 - [ ] Dokończyć odbiór Dell OptiPlex 3040 i Dell OptiPlex 5080 Micro: RAM, SSD/NVMe, SMART, stabilność, temperatury i sieć.
 - [ ] Ustalić wyposażenie, zasilanie i organizację szafy; udokumentować rzeczywiste parametry i dostępne zasoby.
 - **Odbiór:** oba hosty przechodzą diagnostykę, działają stabilnie w sieci, ograniczenia i plan alokacji są zapisane.
@@ -60,7 +61,10 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [ ] Ocenić MMIO Stale Data/SMT przed niezaufanymi buildami.
 - [x] Debian 13 na Dell 3040, UEFI, LVM/ext4, indywidualne konto sudo, SSH, statyczna adresacja, DNS i APT zweryfikowane (2026-12-21). [Runbook](docs/runbooks/2026-12-21-debian-foundation.md).
 - [x] Management: trwałość statycznej adresacji i DNS po zaniku zasilania; `getent hosts deb.debian.org` działa (2026-12-21).
-- [ ] Potwierdzić ponowne SSH po końcowym teście zasilania i brak uszkodzonych jednostek systemd; mikrokod, aktualizacje bezpieczeństwa, SMART/TRIM, klucz SSH, hardening, firewall, minimalne uprawnienia oraz monitoring i backup management. Zweryfikować model 2FA.
+- [x] Management: ponowne SSH i brak failed units; mikrokod oraz GDS przez wyłączenie AVX, narzędzia diagnostyczne, SMART/TRIM, klucz ED25519, sudo, blokada haseł i root, nftables z testem pozytywnym po restarcie (22–23 grudnia).
+- [x] Management: unattended-upgrades tylko Debian Security bez automatycznych restartów; dry-run, timery, SMTP, test alertu SMART, polityka mailowa tylko o błędach.
+- [x] Management: szyfrowany lokalny Restic, test integralności, odtworzenie trzech konfiguracji, ręczne uruchomienie skryptu i przez systemd, retencja 30 dni, timer 03:00, kontrolowane OnFailure i odbiór Gmail (23 grudnia). [Runbook](docs/runbooks/2026-12-23-debian-hardening-backup.md).
+- [ ] Management: zainstalować i potwierdzić oczekującą aktualizację sudo; niezależny test blokady IPv4/IPv6, lokalna konsola, model 2FA, pierwszy planowy backup, rzeczywiste usuwanie wygasłych kopii, raport błędu unattended-upgrades; niezależna szyfrowana kopia na compute po montażu i test odtworzenia poza hostem. Przejrzeć firewall przed Docker/VPN i zmianą adresacji.
 - [ ] Skonfigurować Tailscale na SRV01 i wymaganych hostach/VM jako podstawową ścieżkę prywatnego dostępu i komunikacji HomeLab ↔ VPS; zatwierdzić wyłącznie niezbędne trasy i ACL/grants. Integrację z VPS zweryfikować w etapach 08/09.
 - [ ] Po wdrożeniu MikroTik hAP ax² skonfigurować Back To Home jako niezależną ścieżkę awaryjną na RouterOS v7, za aktywnym routerem Starlink (CGNAT, bez Bypass Mode i przekierowywania portów administracyjnych).
 - [ ] Przetestować oba VPN z sieci komórkowej: dostęp do dozwolonych zasobów, blokadę niedozwolonych usług, brak konfliktów tras oraz odwołanie dostępu. Sprawdzić Back To Home przy wyłączonych SRV01 i SRV02 (dostęp do działającego routera, nie do wyłączonych usług), a także ponowne zestawienie po restarcie MikroTika.
@@ -163,3 +167,4 @@ Statusy: Do realizacji / W trakcie / Zablokowany / Zakończony / Odłożony. Prz
 
 - [Runbook — hardening, powiadomienia i backup konfiguracji (2026-12-20)](docs/runbooks/2026-12-20-proxmox-hardening.md)
 - [Runbook — Debian management foundation (2026-12-21)](docs/runbooks/2026-12-21-debian-foundation.md)
+- [Runbook — Debian hardening i backup (2026-12-22–23)](docs/runbooks/2026-12-23-debian-hardening-backup.md)

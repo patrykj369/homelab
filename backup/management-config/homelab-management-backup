@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Public template: adapt ADMIN_HOME and paths to the private inventory.
+set -Eeuo pipefail
+umask 077
+
+REPOSITORY="/var/backups/restic-management"
+PASSWORD_FILE="/etc/restic/management.password"
+MANIFEST_DIR="/var/lib/homelab/backup-manifest"
+ADMIN_HOME="/home/<ADMIN_USER>"
+BACKUP_TAG="system-config"
+RETENTION="30d"
+
+RESTIC=(/usr/bin/restic --repo "$REPOSITORY" --password-file "$PASSWORD_FILE")
+log() { printf '[%s] %s\n' "$(date -Is)" "$*"; }
+trap 'log "ERROR: Backup failed at line $LINENO"' ERR
+
+exec 9>/run/homelab-management-backup.lock
+if ! flock -n 9; then
+    log "ERROR: Another backup is already running"
+    exit 1
+fi
+
+log "Starting management configuration backup"
+test "$ADMIN_HOME" != "/home/<ADMIN_USER>"
+test -r "$ADMIN_HOME/.ssh/authorized_keys"
+test -r "$PASSWORD_FILE"
+test -f "$REPOSITORY/config"
+
+install -d -m 0700 "$MANIFEST_DIR"
+dpkg-query -W -f='${db:Status-Abbrev}\t${binary:Package}\t${Version}\n' \
+    > "$MANIFEST_DIR/packages.tsv"
+apt-mark showmanual > "$MANIFEST_DIR/manual-packages.txt"
+log "Package inventory exported"
+
+"${RESTIC[@]}" backup /etc /usr/local/bin /usr/local/sbin \
+    "$ADMIN_HOME/.ssh/authorized_keys" "$MANIFEST_DIR" \
+    --exclude="$PASSWORD_FILE" --tag "$BACKUP_TAG"
+log "Snapshot created successfully"
+
+"${RESTIC[@]}" check --read-data
+log "Repository integrity verified"
+
+"${RESTIC[@]}" forget --host "$(hostname)" --tag "$BACKUP_TAG" \
+    --group-by host,tags --keep-within "$RETENTION" --keep-last 1 --prune
+log "Retention policy applied"
+
+"${RESTIC[@]}" check --read-data
+log "Management backup completed successfully"

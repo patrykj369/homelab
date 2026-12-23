@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+FAILED_UNIT="${1:?Missing systemd unit}"
+HOSTNAME="$(hostname)"
+TIMESTAMP="$(date -Is)"
+
+printf 'Subject: [HomeLab][%s] SERVICE FAILURE: %s\n\nHost: %s\nService: %s\nTime: %s\nStatus: FAILED\n\nCheck logs using:\njournalctl -u %s --no-pager\n' \
+    "$HOSTNAME" "$FAILED_UNIT" "$HOSTNAME" "$FAILED_UNIT" "$TIMESTAMP" "$FAILED_UNIT" |
+    /usr/sbin/sendmail root

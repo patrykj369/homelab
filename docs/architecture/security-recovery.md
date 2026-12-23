@@ -21,5 +21,6 @@
 ## Stan i weryfikacja
 
 - Compute: podstawowy hardening, firewall, TOTP i SSH ED25519, powiadomienia i lokalna kopia konfiguracji są wdrożone. [Runbook](../runbooks/2026-12-20-proxmox-hardening.md).
-- Management: indywidualne konto z sudo, SSH dostępne; logowanie kluczem, hardening SSH, firewall, monitoring i kopie pozostają otwarte. [Runbook](../runbooks/2026-12-21-debian-foundation.md).
-- Lokalne archiwa konfiguracji zawierają wrażliwe dane, nie są zaszyfrowane i nie chronią przed utratą całego hosta. Odbiór timera, kontrolowanego OnFailure, odtworzenia i niezależnej szyfrowanej kopii pozostaje otwarty.
+- Management: SSH ED25519, zakaz root i haseł, nftables, SMART/TRIM, automatyczne aktualizacje Debian Security i SMTP. Szyfrowane repozytorium Restic, timer 03:00, retencja 30 dni, odtworzenie trzech plików i kontrolowany alert systemd zweryfikowane. [Runbook](../runbooks/2026-12-23-debian-hardening-backup.md) · [szablony](../../backup/management-config/README.md).
+- Compute: lokalne archiwa konfiguracji zawierają wrażliwe dane i nie są zaszyfrowane; odtworzenie, rzeczywisty cykl timera i kontrolowany OnFailure pozostają otwarte.
+- Management: jedyny SSD zawiera system i zaszyfrowane repozytorium; plik hasła root:root 0600 jest wykluczony z kopii, niezależny sekret w Bitwarden. System nie jest szyfrowany, więc dostęp do dysku/hosta nadal stanowi ryzyko, nawet przy szyfrowaniu repozytorium. Po montażu szafy dodatkowe repozytorium na compute; transport, uprawnienia, niezależne klucze i odtwarzanie do odbioru. Kopia lokalna nie jest DR; oba hosty w tej samej lokalizacji nie chronią przed utratą lokalizacji. Pierwsze planowe wykonanie, rzeczywiste wygasanie kopii i niezależna kopia nadal otwarte.

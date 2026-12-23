@@ -26,9 +26,9 @@ WAN: istniejący przewód Starlink → MikroTik, czerwone oznaczenie na schemaci
 
 Tryb AP Archera, tryb Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; urządzenia można awaryjnie przepiąć do dostępnych portów LAN MikroTika, o ile pozwoli na to konfiguracja sieci.
 
-## Stan bieżący — 2026-12-21
+## Stan bieżący — 2026-12-23
 
-Oba hosty mają statyczną adresację LAN. Na Debianie potwierdzono ponowne połączenie SSH po zmianie adresu i restarcie, routing do bramy i Internetu oraz rozwiązywanie nazw po ręcznym ustawieniu DNS. Po zaniku i przywróceniu zasilania potwierdzono automatyczny start oraz trwałość adresacji i DNS (`getent hosts deb.debian.org`). MikroTik hAP ax² dostarczono 2026-12-21; konfiguracja i migracja jeszcze nie nastąpiły. Jest to konfiguracja obecnej sieci, nie potwierdzenie migracji MikroTika. Rzeczywista adresacja i identyfikatory pozostają prywatne.
+Oba hosty mają statyczną adresację LAN. Na Debianie potwierdzono ponowne połączenie SSH po zmianie adresu i restarcie, routing do bramy i Internetu oraz rozwiązywanie nazw po ręcznym ustawieniu DNS. Po zaniku i przywróceniu zasilania potwierdzono automatyczny start oraz trwałość adresacji i DNS (`getent hosts deb.debian.org`). MikroTik hAP ax² dostarczono 2026-12-21; konfiguracja i migracja jeszcze nie nastąpiły. Jest to konfiguracja obecnej sieci, nie potwierdzenie migracji MikroTika. Management: SSH wyłącznie klucz ED25519, zakaz root i haseł, nftables domyślnie odrzuca input/forward; nowe SSH IPv4 dopuszczone tylko ze stacji administracyjnej na interfejsie LAN. Pozytywny test i restart OK; niezależny test negatywny IPv4/IPv6 pozostaje otwarty. Przed migracją adresacji, Docker i VPN zweryfikować politykę hosta i dostęp konsolowy. Rzeczywista adresacja i identyfikatory pozostają prywatne.
 
 ## Dostęp publiczny i administracyjny
 

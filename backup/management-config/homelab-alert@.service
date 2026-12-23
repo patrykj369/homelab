@@ -1,0 +1,8 @@
+[Unit]
+Description=HomeLab failure notification for %i.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/homelab-service-alert %i.service
+TimeoutStartSec=60
