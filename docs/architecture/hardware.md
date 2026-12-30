@@ -23,13 +23,13 @@ Plan zaktualizowany 2026-12-20 po zmianie routera i hosta zarządzającego. Sche
 
 Aktualizacja układu 2026-12-14: patchpanel i PDU współdzielą 9U, ale znajdują się na przeciwnych stronach szafy. Złącza patchpanelu na widoku tylnym pokazano jako rzut pomocniczy za PDU, nie jako dodatkowy poziom. Zaślepka 4U jest opcjonalna (preferowana perforowana); na razie przestrzeń pozostaje otwarta. Dopasowanie półek i wtyczek oraz długości kabli należy zweryfikować podczas montażu.
 
-## Stan sprzętu — 2026-12-23 (aktualizacja)
+## Stan sprzętu — 2026-12-30 (aktualizacja)
 
 - Dell: i5-10500T, 2 × 16 GB SK Hynix DDR4 w Dual Channel, Samsung PM991a NVMe 256 GB (SMART 97%, 29°C, 1504 h, brak błędów integralności); zgłoszone pozytywne testy obciążeniowe do 60°C. Oryginalna kieszeń SATA 2,5″ jest obecna; dwie dodatkowe przeznaczone do zwrotu.
 - Dodatkowy SSD Crucial BX500 480 GB (CT480BX500SSD1): SMART PASSED, 99% szacowanej żywotności, pełny test zakończony bez błędów; 36°C w końcowym odczycie. Skonfigurowano ext4 i dedykowany magazyn `backup-local`. Kopia na drugim dysku nie chroni przed utratą całego hosta.
 - Dell: BIOS zaktualizowany i skonfigurowany; Proxmox VE 9.3.1, kernel 7.0.14-34-pve po aktualizacji, VT-x aktywne, 12 wątków, 31 GiB RAM widoczne w systemie. Łączność LAN, DNS, repozytoria APT, restart i automatyczny mount magazynu zweryfikowane. Test automatycznego startu po kontrolowanym zamknięciu i przywróceniu zasilania potwierdzono 2026-12-17.
 - Management: Dell OptiPlex 3040 Micro (i5-6500T), 2 × 8 GB SK Hynix DDR3L 1600 MT/s; BIOS 1.20.1. Test memtester 12 GiB × 2 (ok. 2 h) bez błędów, zimny start i SSH potwierdzone; pełny test offline pozostaje otwarty. Samsung PM851 128 GB: SMART PASSED, krótki self-test bez błędów i TRIM potwierdzony. Debian 13; końcowy odczyt 463 MiB RAM użyte, 87 GiB wolne na `/`, CPU 31°C, PCH 42°C w spoczynku. Montaż fizyczny w szafie i pełny odbiór nadal przed nami. [Runbook](../runbooks/2026-12-23-debian-hardening-backup.md).
-- MikroTik hAP ax² dostarczony 2026-12-21; docelowo router za aktywnym Starlinkiem, Archer AX17 jako AP. Diagramy odświeżone; migracja LAN, VLAN, VPN oraz fizyczny odbiór pozostają otwarte.
+- MikroTik hAP ax² dostarczony 2026-12-21; od 2026-12-30 działa jako główny router za aktywnym Starlinkiem, zastępując Archera AX17. Podstawowe testy LAN i Wi-Fi zakończone. VLAN, VPN oraz fizyczny odbiór szafy pozostają otwarte. [Runbook](../runbooks/2026-12-30-mikrotik-cutover.md).
 - Dostarczono D-Link, patchpanel, keystony, patchcordy i PDU 4 gniazda. Szafa 10″ 9U dostarczona 2026-12-14; montaż w toku, końcowy odbiór pozostaje otwarty.
 
 Schematy są poglądowe, nie w skali. Do weryfikacji pozostają wymiary użytkowe szafy i półek, głębokość obu komputerów Dell z przewodami, wentylacja, długość WAN i możliwość podłączenia czterech zasilaczy do listwy. Zasięg Wi-Fi i miejsce dla dodatkowego AP należy potwierdzić po montażu. Zasilanie przedstawiono w uproszczeniu; należy wykorzystać odpowiednie zasilacze urządzeń. Poprzedni diagram 6U pozostaje w repozytorium jako historyczny wariant.

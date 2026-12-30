@@ -20,6 +20,8 @@
 
 ## Stan i weryfikacja
 
+- Network: aktualizacja systemu i firmware, podstawowy hardening i weryfikacja łączności po migracji; dostęp administracyjny pozostaje prywatny. Wykonano kopie binarne i eksporty tekstowe przed zmianami i po migracji, przechowywane poza routerem. Odtworzenie kopii przedmigracyjnej potwierdzono; końcowej kopii nie odtwarzano na działającej sieci. Automatyzacja i niezależna weryfikacja kopii to kolejny etap. Surowe pliki konfiguracyjne nie są publikowane. [Runbook](../runbooks/2026-12-30-mikrotik-cutover.md).
+
 - Compute: podstawowy hardening, firewall, TOTP i SSH ED25519, powiadomienia i lokalna kopia konfiguracji są wdrożone. [Runbook](../runbooks/2026-12-20-proxmox-hardening.md).
 - Management: SSH ED25519, zakaz root i haseł, nftables, SMART/TRIM, automatyczne aktualizacje Debian Security i SMTP. Szyfrowane repozytorium Restic, timer 03:00, retencja 30 dni, odtworzenie trzech plików i kontrolowany alert systemd zweryfikowane. [Runbook](../runbooks/2026-12-23-debian-hardening-backup.md) · [szablony](../../backup/management-config/README.md).
 - Compute: lokalne archiwa konfiguracji zawierają wrażliwe dane i nie są zaszyfrowane; odtworzenie, rzeczywisty cykl timera i kontrolowany OnFailure pozostają otwarte.
