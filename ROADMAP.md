@@ -12,7 +12,7 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - Bez terminów i sztywnych budżetów zasobów przed pomiarami. Nie instalować całego stacku naraz.
 - HomeLab jest współdzieloną platformą, a repozytorium aplikacji jest źródłem prawdy o jej architekturze, CI specyficznym dla aplikacji, konfiguracji TEST/PROD i dedykowanym VPS. Nie zarządzać tym samym zasobem w dwóch repozytoriach.
 - Publiczne repozytorium HomeLab nie zawiera sekretów, stanów Terraform, rzeczywistej adresacji ani prywatnych danych.
-- Status na 2026-12-23: etapy 01 i 02 w trakcie. Management: 16 GB RAM, podstawowa diagnostyka, hardening SSH i firewall, aktualizacje bezpieczeństwa, monitoring, SMTP i lokalny szyfrowany backup Restic z testem odtwarzania oraz alertem. Compute: podstawowy hardening i lokalny backup. MikroTik dostarczony, migracja i odbiór fizyczny przed nami. Żaden pełny etap nie został zamknięty.
+- Status na 2026-12-30: etapy 01 i 02 w trakcie. Management i compute: podstawowy hardening, monitoring i lokalne kopie konfiguracji. MikroTik przejął rolę głównego routera; podstawowe testy łączności i kopie wykonane. Pełny odbiór fizyczny i kolejne etapy nadal otwarte.
 
 ## Plan realizacji
 
@@ -41,9 +41,11 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Dell: aktualizacja i konfiguracja BIOS-u, wykrycie CPU/RAM/VT-x, diagnostyka SMART obu SSD (NVMe 97%, SATA 99%, bez błędów danych; pełny test SATA bez błędów), podstawowa łączność LAN/DNS i temperatury. Wyniki 2026-12-15 w runbooku.
 - [x] Test automatycznego startu compute po kontrolowanym shutdown i przywróceniu zasilania (2026-12-17).
 - [ ] Wyjaśnić odczyt Dell SMM temp8; końcowy odbiór sieci fizycznej.
-- [ ] Montaż Dell OptiPlex 3040 zamiast Fujitsu w szafie i odbiór fizyczny; migracja routera i Archer jako AP po weryfikacji.
-- [x] MikroTik hAP ax² dostarczony (2026-12-21); konfiguracja i migracja pozostają otwarte.
-- [x] Odświeżyć docelowe diagramy SVG (przód i tył 9U, topologia) oraz dokumentację: MikroTik hAP ax², Dell 5080, Dell 3040; Archer jako planowany AP poza szafą. Mapowanie fizyczne nadal do odbioru.
+- [ ] Montaż Dell OptiPlex 3040 zamiast Fujitsu w szafie i odbiór fizyczny; ewentualne wykorzystanie Archera jako AP rozważyć osobno.
+- [x] MikroTik hAP ax² dostarczony (2026-12-21).
+- [x] MikroTik: aktualizacja systemu i firmware, migracja z Archera, podstawowe testy LAN/Wi-Fi, odzyskanie konfiguracji z kopii przedmigracyjnej oraz kopie końcowe poza urządzeniem (2026-12-30). [Runbook](docs/runbooks/2026-12-30-mikrotik-cutover.md).
+- [ ] Pełny odbiór sieci po montażu, projekt segmentacji i monitoring.
+- [x] Odświeżyć docelowe diagramy SVG (przód i tył 9U, topologia) oraz dokumentację: MikroTik hAP ax², Dell 5080, Dell 3040; Archer zastąpiony jako główny router; dodatkowy AP nie jest częścią bieżącego wdrożenia. Mapowanie fizyczne nadal do odbioru.
 - [x] Dell 3040: BIOS 1.20.1, start z 12 GB RAM, wstępna diagnostyka CPU (OCCT 10 min), RAM (MemTest64 ok. 12 min bez błędów) i SSD (SMART 89% szacowanej kondycji). [Wyniki i ograniczenia](docs/runbooks/2026-12-21-debian-foundation.md).
 - [x] Dell 3040: automatyczne uruchomienie po zaniku i przywróceniu zasilania potwierdzone (2026-12-21).
 - [x] Dell 3040: montaż 2 × 8 GB SK Hynix DDR3L 1600 MT/s, test memtester 12 GiB / 2 przebiegi bez błędów, kod 0, zimny start i SSH potwierdzone (2026-12-23).
@@ -110,6 +112,8 @@ Zbudować powtarzalną, bezpieczną platformę inżynierską HomeLab, a następn
 - [x] Lokalny fizyczny magazyn VZDump `backup-local` przygotowany i zweryfikowany po restarcie (2026-12-15, część etapu 02; nie oznacza gotowości Backup Foundation).
 - [ ] Szyfrowane repozytoria Restic, ograniczony mechanizm pobierania kopii z zewnętrznych źródeł przez prywatny dostęp.
 - [x] Lokalna kopia konfiguracji compute z retencją 30 dni, zaplanowany timer i alert (test ręczny) — część etapu 02; nie oznacza gotowości Backup Foundation.
+- [x] Ręczne kopie konfiguracji routera przed i po migracji; odzyskanie kopii przedmigracyjnej potwierdzone.
+- [ ] Uzgodnić ochronę, niezależne przechowywanie, automatyzację i testy odtwarzania kopii routera.
 - [ ] Kopie VM/Jenkins i obu hostów, alerty o wieku i niepowodzeniu, test odtworzenia, szyfrowanie i niezależne materiały odzyskiwania (Bitwarden + szyfrowana kopia offline).
 - [ ] Dla pierwszego projektu sprawdzić ograniczony transfer inicjowany z HomeLab przez Tailscale z dodatkowego magazynu VPS, wolny odczyt/zapis i opóźnienia, ponowienie po przerwaniu łączności, kontrolę integralności oraz brak uprawnień VPS do usunięcia kopii HomeLab. Alertować o nieaktualnych kopiach w obu lokalizacjach.
 - [ ] Uzgodnić retencję docelowych szyfrowanych kopii HomeLab (lokalna konfiguracja compute: 30 dni); polityki aplikacji pozostają w ich repozytoriach.
@@ -168,3 +172,4 @@ Statusy: Do realizacji / W trakcie / Zablokowany / Zakończony / Odłożony. Prz
 - [Runbook — hardening, powiadomienia i backup konfiguracji (2026-12-20)](docs/runbooks/2026-12-20-proxmox-hardening.md)
 - [Runbook — Debian management foundation (2026-12-21)](docs/runbooks/2026-12-21-debian-foundation.md)
 - [Runbook — Debian hardening i backup (2026-12-22–23)](docs/runbooks/2026-12-23-debian-hardening-backup.md)
+- [Runbook — migracja MikroTika (2026-12-30)](docs/runbooks/2026-12-30-mikrotik-cutover.md)

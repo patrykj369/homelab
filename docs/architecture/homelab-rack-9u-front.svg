@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="950" viewBox="0 0 640 950" role="img" aria-labelledby="title desc">
 <title id="title">HomeLab RACK 10″ 9U — widok od przodu</title>
-<desc id="desc">Plan: patchpanel 9U, PDU z tyłu 9U, switch 8U, MikroTik hAP ax² 5U, Dell OptiPlex 5080 3U, Dell OptiPlex 3040 na dole. Archer jako AP poza szafą. Schemat poglądowy, nie w skali.</desc>
+<desc id="desc">Plan: patchpanel 9U, PDU z tyłu 9U, switch 8U, MikroTik hAP ax² 5U, Dell OptiPlex 5080 3U, Dell OptiPlex 3040 na dole. Archer zastąpiony jako główny router. Schemat poglądowy, nie w skali.</desc>
 <rect width="640" height="950" rx="12" fill="#f1f5f9"/>
 <g font-family="Arial, Helvetica, sans-serif">
 <text x="320" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="#172334">HOMELAB  /  RACK 10″ 9U</text>

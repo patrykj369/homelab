@@ -22,3 +22,7 @@
 private/
 secrets/
 host-config-private/
+
+# Router backups and raw configuration exports (may contain sensitive values)
+*.backup
+*.rsc

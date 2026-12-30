@@ -8,7 +8,7 @@
 
 [Otwórz diagram SVG w pełnym rozmiarze](homelab-network-topology.svg)
 
-Router Starlink na pierwszym piętrze pozostaje aktywny (Wi-Fi dla tego piętra); antena jest połączona z nim przewodem zasilająco-transmisyjnym. Oddzielny przewód Ethernet prowadzi do routera Xiaomi zapewniającego dodatkowy zasięg Wi-Fi. Drugi przewód Ethernet z routera Starlink trafia bezpośrednio do WAN (ether1) MikroTika hAP ax² w szafie. Nie włączamy Bypass Mode. Planowany port LAN ether2 łączymy przez PP01 z SW01 D-Linka. Archer AX17 pozostaje dodatkowym AP poza szafą; zakładamy podłączenie do wolnego portu LAN MikroTika, którego wybór i lokalizacja AP wymagają potwierdzenia przy migracji.
+Router Starlink na pierwszym piętrze pozostaje aktywny (Wi-Fi dla tego piętra); antena jest połączona z nim przewodem zasilająco-transmisyjnym. Oddzielny przewód Ethernet prowadzi do routera Xiaomi zapewniającego dodatkowy zasięg Wi-Fi. Drugi przewód Ethernet z routera Starlink trafia bezpośrednio do WAN (ether1) MikroTika hAP ax² w szafie. Nie włączamy Bypass Mode. Planowany port LAN ether2 łączymy przez PP01 z SW01 D-Linka. Archer AX17 został zastąpiony jako główny router. Ewentualne wykorzystanie go jako dodatkowego AP jest odrębną decyzją.
 
 D-Link jest centralnym switchem wszystkich pięciu połączeń przewodowych. Każde połączenie LAN przechodzi przez odpowiadający mu pasywny keystone RJ45–RJ45. Porty 01–05 switcha i patchpanelu są przeznaczone do użycia, 06–08 są wolne, a miejsca 09–12 patchpanelu zaślepione. WAN nie przechodzi przez switch ani patchpanel.
 
@@ -22,13 +22,15 @@ D-Link jest centralnym switchem wszystkich pięciu połączeń przewodowych. Ka�
 | SW06–08 | PP06–08 | Rezerwa | — | — | — |
 | — | PP09–12 | Zaślepki | — | — | — |
 
-WAN: istniejący przewód Starlink → MikroTik, czerwone oznaczenie na schemacie (długość i rzeczywisty kolor do weryfikacji). Łącznie pięć krótkich patchcordów z przodu, pięć przewodów od tyłu (w tym dwa istniejące do PC) i jeden przewód WAN. Połączenie AP to dodatkowy przewód poza tym zestawem, do uzgodnienia. Kolory dla PC oraz długości krótkich patchcordów są planowane do potwierdzenia przy montażu; nie zakładamy dodatkowych zakupów bez sprawdzenia zapasu.
+WAN: istniejący przewód Starlink → MikroTik, czerwone oznaczenie na schemacie (długość i rzeczywisty kolor do weryfikacji). Łącznie pięć krótkich patchcordów z przodu, pięć przewodów od tyłu (w tym dwa istniejące do PC) i jeden przewód WAN. Kolory dla PC oraz długości krótkich patchcordów są planowane do potwierdzenia przy montażu; nie zakładamy dodatkowych zakupów bez sprawdzenia zapasu.
 
-Tryb AP Archera, tryb Xiaomi, adresacja, DHCP i reguły dostępu pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; urządzenia można awaryjnie przepiąć do dostępnych portów LAN MikroTika, o ile pozwoli na to konfiguracja sieci.
+Tryb Xiaomi, pełny odbiór fizyczny i docelowa segmentacja pozostają do weryfikacji. Przy CGNAT oraz ewentualnym podwójnym NAT korzystamy z wychodzących tuneli; nie publikujemy paneli administracyjnych. Wspólny switch nie zapewnia sam w sobie izolacji serwerów od PC; segmentacja i firewall wymagają osobnego projektu. Awaria switcha odetnie urządzenia przewodowe; urządzenia można awaryjnie przepiąć do dostępnych portów LAN MikroTika, o ile pozwoli na to konfiguracja sieci.
 
-## Stan bieżący — 2026-12-23
+## Stan bieżący — 2026-12-30
 
-Oba hosty mają statyczną adresację LAN. Na Debianie potwierdzono ponowne połączenie SSH po zmianie adresu i restarcie, routing do bramy i Internetu oraz rozwiązywanie nazw po ręcznym ustawieniu DNS. Po zaniku i przywróceniu zasilania potwierdzono automatyczny start oraz trwałość adresacji i DNS (`getent hosts deb.debian.org`). MikroTik hAP ax² dostarczono 2026-12-21; konfiguracja i migracja jeszcze nie nastąpiły. Jest to konfiguracja obecnej sieci, nie potwierdzenie migracji MikroTika. Management: SSH wyłącznie klucz ED25519, zakaz root i haseł, nftables domyślnie odrzuca input/forward; nowe SSH IPv4 dopuszczone tylko ze stacji administracyjnej na interfejsie LAN. Pozytywny test i restart OK; niezależny test negatywny IPv4/IPv6 pozostaje otwarty. Przed migracją adresacji, Docker i VPN zweryfikować politykę hosta i dostęp konsolowy. Rzeczywista adresacja i identyfikatory pozostają prywatne.
+MikroTik hAP ax² przejął rolę głównego routera sieci HomeLab za aktywnym routerem Starlink (bez Bypass Mode). Zachowano dotychczasową adresację sieci klienckiej. Zaktualizowano RouterOS i firmware, zweryfikowano podstawowe zabezpieczenia, routing, DHCP, DNS, synchronizację czasu oraz działanie obu pasm Wi-Fi. Testy po migracji potwierdziły dostęp do Internetu przez kabel i Wi-Fi; nie stanowią jeszcze pełnego odbioru wszystkich portów, hostów ani izolacji sieci. Kopie konfiguracji zachowano poza routerem. Szczegóły: [runbook migracji](../runbooks/2026-12-30-mikrotik-cutover.md).
+
+Wcześniejszy odbiór hosta management opisano w [runbooku management](../runbooks/2026-12-23-debian-hardening-backup.md). Rzeczywista adresacja, identyfikatory, parametry dostępu i surowe konfiguracje pozostają prywatne.
 
 ## Dostęp publiczny i administracyjny
 

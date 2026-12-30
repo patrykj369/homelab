@@ -16,11 +16,11 @@ Diagram pokazuje **architekturę docelową**, nie listę już działających us�
 |---|---|---|
 | Management | Dell OptiPlex 3040 Micro · i5-6500T · 16 GB RAM · SSD 128 GB | Debian 13 — podstawowy hardening, monitoring, szyfrowany backup konfiguracji |
 | Compute | Dell OptiPlex 5080 Micro · i5-10500T · 32 GB RAM · NVMe 256 GB + SATA SSD 480 GB | Proxmox VE 9.3.1 — podstawowy hardening, monitoring dysków i lokalny backup konfiguracji |
-| Network | MikroTik hAP ax² · D-Link DGS-1100-08V2 · RACK 10″ 9U | Router dostarczony; migracja i odbiór sieci pozostają otwarte |
+| Network | MikroTik hAP ax² · D-Link DGS-1100-08V2 · RACK 10″ 9U | MikroTik przejął rolę głównego routera; podstawowy odbiór łączności zakończony |
 
 Łącznie: **10 rdzeni, 16 wątków, 48 GB RAM**. [Sprzęt i wizualizacje szafy RACK](docs/architecture/hardware.md) · [Topologia sieci](docs/architecture/network.md).
 
-## Postęp — 2026-12-23
+## Postęp — 2026-12-30
 
 | Obszar | Status |
 |---|---|
@@ -28,10 +28,10 @@ Diagram pokazuje **architekturę docelową**, nie listę już działających us�
 | Fundament management | 16 GB RAM, SSH ED25519, nftables, SMART/TRIM, aktualizacje bezpieczeństwa i alerty; podstawowy odbiór lokalny pozytywny |
 | Backup konfiguracji management | Restic, szyfrowanie, retencja, timer i test odtworzenia wybranych plików; niezależna kopia do wykonania |
 | Backup konfiguracji compute | Lokalna kopia, kontrola integralności i alert e-mail przetestowane; odtworzenie i niezależna kopia do wykonania |
-| Sieć i dostęp zdalny | Migracja routera, segmentacja i VPN przed odbiorem |
+| Sieć i dostęp zdalny | Migracja routera, testy LAN/Wi-Fi i kopie konfiguracji zakończone; segmentacja, VPN i pełny odbiór fizyczny otwarte |
 | Infrastructure as Code, CI/CD, K3s, GitOps | Zaplanowane — wdrożenia po odbiorze fundamentów |
 
-**Ostatnia aktualizacja:** rozbudowa RAM, hardening i automatyzacja utrzymania hosta management; zweryfikowano integralność kopii, odtworzenie konfiguracji i kontrolowany alert systemd. W audycie wykryto nową aktualizację bezpieczeństwa oczekującą na instalację. [Runbook 22–23 grudnia](docs/runbooks/2026-12-23-debian-hardening-backup.md). Odbiór sieci, niezależne kopie i dalsze testy pozostają otwarte; brak deklaracji gotowości produkcyjnej.
+**Ostatnia aktualizacja:** MikroTik hAP ax² zastąpił dotychczasowy router z zachowaniem adresacji klientów. Zweryfikowano łączność przewodową i Wi-Fi oraz odzyskanie konfiguracji z kopii przedmigracyjnej; wykonano kopie końcowe. [Runbook migracji](docs/runbooks/2026-12-30-mikrotik-cutover.md). Wcześniejszy [odbiór management](docs/runbooks/2026-12-23-debian-hardening-backup.md) pozostaje aktualny; pełny odbiór infrastruktury, niezależne kopie i dalsze testy nadal otwarte.
 
 ## Docelowy stack
 
